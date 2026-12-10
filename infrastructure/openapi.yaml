@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: OpenIFE REST API
+  version: 1.0.0
+  description: Serverless interface for Open In-Flight Entertainment.
+servers:
+  - url: /v1
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+      responses:
+        '202':
+          description: Accepted
+        '422':
+          description: Invalid request
+  /assistance:
+    post:
+      operationId: requestAssistance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssistanceRequest'
+      responses:
+        '202':
+          description: Accepted
+  /assistant:
+    post:
+      operationId: askAssistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question, flight]
+      responses:
+        '200':
+          description: Assistant response
+        '503':
+          description: Gemini not configured
+components:
+  schemas:
+    OrderRequest:
+      type: object
+      required: [flightId, seat, lines, idempotencyKey]
+      properties:
+        flightId:
+          type: string
+        seat:
+          type: string
+          pattern: '^\\d{1,2}[A-Z]$'
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [productId, quantity]
+            properties:
+              productId:
+                type: string
+              quantity:
+                type: integer
+                minimum: 1
+        idempotencyKey:
+          type: string
+          format: uuid
+    AssistanceRequest:
+      type: object
+      required: [flightId, seat, category]
+      properties:
+        flightId:
+          type: string
+        seat:
+          type: string
+        category:
+          type: string
+          enum: [general, medical, accessibility]

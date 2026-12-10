@@ -1,0 +1,190 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: OpenIFE serverless platform
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: '*'
+  EnableCloudFront:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+Conditions:
+  UseCloudFront: !Equals [!Ref EnableCloudFront, 'true']
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 10
+    MemorySize: 256
+    Environment:
+      Variables:
+        DATA_TABLE: !Ref DataTable
+        EVENT_BUS_NAME: !Ref OperationsBus
+        CATALOG_BUCKET: !Ref CatalogBucket
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
+Resources:
+  PassengerApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: v1
+      Cors:
+        AllowOrigin: !Sub "'${AllowedOrigin}'"
+        AllowHeaders: "'content-type,authorization,x-request-id'"
+        AllowMethods: "'GET,POST,OPTIONS'"
+      TracingEnabled: true
+  DataTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+  CatalogBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+  OperationsBus:
+    Type: AWS::Events::EventBus
+    Properties:
+      Name: openife-operations
+  OrdersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src/handlers/orders.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DataTable
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref OperationsBus
+      Events:
+        Order:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PassengerApi
+            Path: /orders
+            Method: post
+  AssistanceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src/handlers/assistance.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DataTable
+      Events:
+        Assistance:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PassengerApi
+            Path: /assistance
+            Method: post
+  TelemetryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src/handlers/telemetry.ingest
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref DataTable
+      Events:
+        Telemetry:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PassengerApi
+            Path: /telemetry
+            Method: post
+  AssistantFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src/handlers/assistant.handler
+      Environment:
+        Variables:
+          GEMINI_MODEL: gemini-2.5-flash
+      Events:
+        Assistant:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PassengerApi
+            Path: /assistant
+            Method: post
+  CatalogFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src/handlers/catalog.list
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Ref CatalogBucket
+      Events:
+        Catalog:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PassengerApi
+            Path: /catalog
+            Method: get
+  WebSocketApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: openife-realtime
+      ProtocolType: WEBSOCKET
+      RouteSelectionExpression: $request.body.action
+  WebSocketFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src/handlers/websocket.message
+      Policies:
+        - Statement:
+            Effect: Allow
+            Action: execute-api:ManageConnections
+            Resource: !Sub arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:*/*
+  FlightDistribution:
+    Type: AWS::CloudFront::Distribution
+    Condition: UseCloudFront
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultCacheBehavior:
+          ViewerProtocolPolicy: redirect-to-https
+          TargetOriginId: catalog
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          ForwardedValues:
+            QueryString: false
+        Origins:
+          - Id: catalog
+            DomainName: !GetAtt CatalogBucket.RegionalDomainName
+            S3OriginConfig: {}
+  OperationsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/openife/${AWS::StackName}
+      RetentionInDays: 30
+Outputs:
+  RestApiUrl:
+    Value: !Sub https://${PassengerApi}.execute-api.${AWS::Region}.amazonaws.com/v1
+  DataTableName:
+    Value: !Ref DataTable
+  CatalogBucketName:
+    Value: !Ref CatalogBucket

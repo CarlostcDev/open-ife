@@ -3,10 +3,13 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
+    "start": "ng serve passenger",
+    "build": "ng build passenger",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "vitest run",
+    "test:angular": "ng test passenger --watch=false",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -p backend/tsconfig.json --noEmit && tsc -p packages/contracts/tsconfig.json --noEmit"
   },
   "private": true,
   "packageManager": "npm@12.2.3",
@@ -17,16 +20,29 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@aws-sdk/client-apigatewaymanagementapi": "^3.1189.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1189.0",
+    "@aws-sdk/client-dynamodb": "^3.1189.0",
+    "@aws-sdk/client-eventbridge": "^3.1189.0",
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/lib-dynamodb": "^3.1189.0",
+    "hls.js": "^1.7.5",
+    "maplibre-gl": "^6.22.0",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@angular/build": "^22.3.1",
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
+    "vite": "^8.4.2",
+    "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.0.0"
   }
 }
