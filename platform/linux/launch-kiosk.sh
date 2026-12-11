@@ -17,6 +17,9 @@ fi
 if [[ -n "${OPENIFE_WEBSOCKET_URL:-}" ]]; then
     policy_options+=(--websocket "$OPENIFE_WEBSOCKET_URL")
 fi
+if [[ -n "${OPENIFE_IDENTITY_ORIGIN:-}" ]]; then
+    policy_options+=(--identity-origin "$OPENIFE_IDENTITY_ORIGIN")
+fi
 /usr/bin/python3 /opt/openife/kiosk-policy.py "$OPENIFE_URL" "${policy_options[@]}" \
     --verify /etc/chromium/policies/managed/openife-kiosk.json
 

@@ -25,14 +25,14 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : ComponentActivity() {
-    private val origin = checkNotNull(TrustedOrigin.from(BuildConfig.OPENIFE_URL))
+    private val origins = KioskOrigins(BuildConfig.OPENIFE_URL, BuildConfig.OPENIFE_IDENTITY_ORIGIN)
     private lateinit var screen: FrameLayout
     private var browser: WebView? = null
     private var errorPanel: View? = null
-    private var loadedOrigin: String? = null
+    private var committedPage: String? = null
     private val kiosk by lazy { DeviceKiosk(this) }
     private val permissions = MediaPermissionBroker(this) { url ->
-        loadedOrigin?.let(origin::matches) == true && origin.matches(url)
+        origins.allowsMedia(committedPage, url)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -99,7 +99,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun destroyBrowser() {
-        loadedOrigin = null
+        committedPage = null
         permissions.clear()
         browser?.let {
             screen.removeView(it)
@@ -116,7 +116,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showRetry() {
-        loadedOrigin = null
+        committedPage = null
         permissions.clear()
         browser?.visibility = View.GONE
         if (errorPanel != null) return
@@ -135,19 +135,19 @@ class MainActivity : ComponentActivity() {
 
     private inner class OriginClient : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
-            request.isForMainFrame && !origin.matches(request.url.toString())
+            request.isForMainFrame && !origins.allowsNavigation(request.url.toString())
 
         override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
-            loadedOrigin = null
+            committedPage = null
             permissions.clear()
-            if (!origin.matches(url)) {
+            if (!origins.allowsNavigation(url)) {
                 view.stopLoading()
                 showRetry()
             }
         }
 
         override fun onPageCommitVisible(view: WebView, url: String) {
-            if (origin.matches(url)) loadedOrigin = url
+            if (origins.allowsNavigation(url)) committedPage = url
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

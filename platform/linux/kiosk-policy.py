@@ -22,10 +22,19 @@ def parse_origin(url, schemes, loopback_http=False):
     return parsed.scheme, parsed.hostname, parsed.port or default_port
 
 
-def create_policy(url, allow_media=False, websocket=None):
+def create_policy(url, allow_media=False, websocket=None, identity_origin=None):
     scheme, host, port = parse_origin(url, {"http", "https"}, loopback_http=True)
     trusted_url = f"{scheme}://{host}:{port}"
     allowlist = [f"{scheme}://.{host}:{port}"]
+    if identity_origin:
+        identity = parse_origin(identity_origin, {"https"})
+        parsed_identity = urlsplit(identity_origin)
+        if parsed_identity.path not in {"", "/"} or "?" in identity_origin or "#" in identity_origin:
+            raise ValueError("Configura el origen de identidad sin ruta ni parámetros")
+        if identity == (scheme, host, port):
+            raise ValueError("El origen de identidad debe ser distinto del origen de OpenIFE")
+        identity_scheme, identity_host, identity_port = identity
+        allowlist.append(f"{identity_scheme}://.{identity_host}:{identity_port}")
     if websocket:
         ws_scheme, ws_host, ws_port = parse_origin(websocket, {"ws", "wss"}, loopback_http=True)
         allowlist.append(f"{ws_scheme}://.{ws_host}:{ws_port}")
@@ -55,10 +64,11 @@ def main():
     parser.add_argument("url")
     parser.add_argument("--allow-media", action="store_true")
     parser.add_argument("--websocket")
+    parser.add_argument("--identity-origin")
     parser.add_argument("--verify", type=Path)
     arguments = parser.parse_args()
     try:
-        policy = create_policy(arguments.url, arguments.allow_media, arguments.websocket)
+        policy = create_policy(arguments.url, arguments.allow_media, arguments.websocket, arguments.identity_origin)
         if arguments.verify:
             with arguments.verify.open(encoding="utf-8") as policy_file:
                 configured_policy = json.load(policy_file)

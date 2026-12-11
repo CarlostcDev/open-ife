@@ -23,15 +23,15 @@ adb shell dumpsys activity activities | Select-String 'mLockTaskModeState'
 
 El estado esperado es `LOCKED`. Como propietario del dispositivo, OpenIFE se registra como pantalla de inicio y limita las ventanas superpuestas y la creación de usuarios. El emulador de prueba se puede descartar al terminar. En una instalación gestionada por un EMM externo, configura el inicio automático, la lista Lock Task y las políticas de dispositivos desde ese EMM.
 
-Para empaquetar producción, usa la URL HTTPS definitiva y firma el APK con la clave custodiada por el operador:
+Para empaquetar el despliegue de AWS Academy, autoriza el origen HTTPS de Cognito y firma el APK con la clave custodiada por el operador.
 
 ```powershell
-.\gradlew.bat lintRelease assembleRelease -PopenIfeProductionUrl=https://ife.example.com/
+.\gradlew.bat lintRelease assembleRelease -PopenIfeProductionUrl=https://okc52v9b4a.execute-api.us-east-1.amazonaws.com/v1/app/ -PopenIfeIdentityOrigin=https://openife-ctc-851725415276.auth.us-east-1.amazoncognito.com
 apksigner sign --ks C:\ruta\firma-openife.jks --out openife.apk app/build/outputs/apk/release/app-release-unsigned.apk
 apksigner verify --verbose openife.apk
 ```
 
-El binario solo admite navegación en el origen configurado. WebView solicita al sistema el acceso al micrófono o la cámara cuando lo necesita una página del origen autorizado. Otros recursos y otros orígenes reciben una denegación.
+El quiosco permite navegar por el origen de OpenIFE y el origen HTTPS de la pantalla de identidad. WebView solicita acceso a la cámara y al micrófono únicamente cuando la página y la solicitud pertenecen al origen de OpenIFE. Deja `openIfeIdentityOrigin` vacío en instalaciones sin identidad externa.
 
 ## Linux
 
@@ -50,10 +50,21 @@ sudo install -m 0644 platform/linux/kiosk.env.example /etc/openife/kiosk.env
 sudoedit /etc/openife/kiosk.env
 ```
 
-Genera la política con los mismos valores del archivo de entorno. Añade `--allow-media` para `OPENIFE_ALLOW_MEDIA=1` y `--websocket wss://...` si configuras `OPENIFE_WEBSOCKET_URL`. En la demo local, configura `OPENIFE_URL=http://localhost:4200/`.
+Para AWS Academy, usa los valores siguientes en `/etc/openife/kiosk.env`. Activa `OPENIFE_ALLOW_MEDIA=1` si la cabina requiere llamadas. Cognito queda fuera de las excepciones de cámara y micrófono.
+
+```ini
+OPENIFE_URL=https://okc52v9b4a.execute-api.us-east-1.amazonaws.com/v1/app/
+OPENIFE_IDENTITY_ORIGIN=https://openife-ctc-851725415276.auth.us-east-1.amazoncognito.com
+OPENIFE_WEBSOCKET_URL=wss://5ryw3y0464.execute-api.us-east-1.amazonaws.com/v1
+OPENIFE_ALLOW_MEDIA=0
+```
+
+Genera la política con los mismos valores del archivo de entorno. Añade `--allow-media` si habilitas las llamadas. En la demo local, usa `OPENIFE_URL=http://localhost:4200/` y deja vacío el origen de identidad.
 
 ```bash
-python3 platform/linux/kiosk-policy.py 'https://ife.example.com/' |
+python3 platform/linux/kiosk-policy.py 'https://okc52v9b4a.execute-api.us-east-1.amazonaws.com/v1/app/' \
+  --identity-origin 'https://openife-ctc-851725415276.auth.us-east-1.amazoncognito.com' \
+  --websocket 'wss://5ryw3y0464.execute-api.us-east-1.amazonaws.com/v1' |
   sudo tee /etc/chromium/policies/managed/openife-kiosk.json >/dev/null
 sudo systemd-analyze verify /etc/systemd/system/openife-kiosk.service
 sudo systemctl daemon-reload

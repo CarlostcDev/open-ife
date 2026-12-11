@@ -7,7 +7,19 @@ const config = z.discriminatedUnion('mode', [
     mode: z.literal('production'),
     apiUrl: z.url({ protocol: /^https$/ }),
     websocketUrl: z.url({ protocol: /^wss$/ }).optional(),
-    oidc: z.object({ authority: z.url({ protocol: /^https$/ }), clientId: z.string().min(1), scope: z.string().min(1), resource: z.url().optional() }),
+    oidc: z.object({
+      authority: z.url({ protocol: /^https$/ }),
+      clientId: z.string().min(1),
+      scope: z.string().min(1),
+      resource: z.url().optional(),
+      cognitoDomain: z
+        .url({ protocol: /^https$/ })
+        .refine((value) => {
+          const url = new URL(value);
+          return url.pathname === '/' && !url.search && !url.hash && !url.username && !url.password;
+        })
+        .optional(),
+    }),
   }),
 ]);
 
@@ -24,7 +36,10 @@ export async function loadRuntime(): Promise<RuntimeConfig> {
     const response = await fetch(url, { signal: AbortSignal.timeout(6000) });
     if (!response.ok) throw new Error();
     const settings = config.parse(await response.json());
-    if (settings.mode === 'demo' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+    if (
+      settings.mode === 'demo' &&
+      !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    ) {
       throw new Error();
     }
     localStorage.setItem(cacheKey, JSON.stringify(settings));
@@ -32,7 +47,12 @@ export async function loadRuntime(): Promise<RuntimeConfig> {
   } catch {
     if (!navigator.onLine) {
       const cached = config.safeParse(JSON.parse(localStorage.getItem(cacheKey) ?? 'null'));
-      if (cached.success && (cached.data.mode === 'production' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname))) return cached.data;
+      if (
+        cached.success &&
+        (cached.data.mode === 'production' ||
+          ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname))
+      )
+        return cached.data;
     }
     throw new Error('Configuración de OpenIFE ausente o inválida (openife.config.json).');
   }

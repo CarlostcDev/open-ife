@@ -6,7 +6,13 @@
       @switch (current.telemetrySource) {
         @case ('demo') { <p>{{ prefs.text('Telemetría simulada · Demostración local', 'Simulated telemetry · Local demo') }}</p> }
         @case ('live') { <p>{{ prefs.text('Telemetría del proveedor', 'Provider telemetry') }} · {{ current.flight.updatedAt ? (current.flight.updatedAt | slice:11:19) : '—' }} UTC</p> }
-        @default { <p>{{ prefs.text('Telemetría no disponible', 'Telemetry unavailable') }}</p> }
+        @default {
+          @if (current.flight.updatedAt; as updated) {
+            <p>{{ prefs.text('Última posición conocida', 'Last known position') }} · {{ updated | slice:11:19 }} UTC</p>
+          } @else {
+            <p>{{ prefs.text('Telemetría no disponible', 'Telemetry unavailable') }}</p>
+          }
+        }
       }
     }
     @if (api.demo()) { <button class="ghost" (click)="advance()">{{ prefs.text('Avanzar simulador', 'Advance simulation') }}</button> }

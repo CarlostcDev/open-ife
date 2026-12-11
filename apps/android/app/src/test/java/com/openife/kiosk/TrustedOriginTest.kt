@@ -7,6 +7,23 @@ import org.junit.Test
 
 class TrustedOriginTest {
     @Test
+    fun separatesIdentityNavigationFromMediaPermissions() {
+        val app = "https://ife.test/v1/app/"
+        val identity = "https://auth.test"
+        val origins = KioskOrigins(app, identity)
+        assertTrue(origins.allowsNavigation("$identity/login"))
+        assertTrue(origins.allowsNavigation("$app?code=example"))
+        assertFalse(origins.allowsNavigation("https://sub.auth.test/login"))
+        assertFalse(origins.allowsNavigation("https://auth.test:444/login"))
+        assertFalse(origins.allowsNavigation("http://auth.test/login"))
+        assertFalse(origins.allowsMedia(identity, identity))
+        assertFalse(origins.allowsMedia(identity, app))
+        assertFalse(origins.allowsMedia(app, identity))
+        assertTrue(origins.allowsMedia(app, app))
+        assertFalse(KioskOrigins(app, "").allowsNavigation(identity))
+    }
+
+    @Test
     fun comparesCanonicalOrigin() {
         val origin = checkNotNull(TrustedOrigin.from("https://ife.example/passenger"))
         assertTrue(origin.matches("https://IFE.EXAMPLE:443/library"))

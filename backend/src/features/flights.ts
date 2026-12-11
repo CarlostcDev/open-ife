@@ -86,9 +86,13 @@ export class Flights {
       await this.store.get<FlightTelemetry>({ pk: 'FLIGHT#' + id, sk: 'TELEMETRY' })
     )?.value;
     const valid = observed?.flightNumber === definition.flightNumber ? observed : undefined;
+    const configuredAge = Number(process.env['TELEMETRY_MAX_AGE_SECONDS']);
+    const maximumAge = Number.isFinite(configuredAge) && configuredAge >= 120 && configuredAge <= 7200
+      ? configuredAge * 1000
+      : 120000;
     const source = this.demo
       ? 'demo'
-      : valid && Date.now() - Date.parse(valid.timestamp) <= 120000
+      : valid && Date.now() - Date.parse(valid.timestamp) <= maximumAge
         ? 'live'
         : 'unavailable';
     const telemetry = valid ?? (this.demo ? this.simulate(id, definition) : null);

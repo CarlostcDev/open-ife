@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FlightRecord, FlightResponse } from '../../packages/contracts/src/index.js';
-import { createOidcAuth } from './auth.js';
+import { createCognitoAuth, createOidcAuth } from './auth.js';
 import { geminiAssistant } from './features/assistant.js';
 import { mapOpenSkyResponse } from './features/open-sky.js';
 
@@ -33,6 +33,68 @@ afterEach(() => {
 });
 
 describe('OpenIFE production integrations', () => {
+  it('accepts only Cognito access tokens for its client and reads assignments from storage', async () => {
+    const issuer = 'https://cognito-idp.us-east-1.amazonaws.com/us-east-1_example';
+    const clientId = 'cognito-client';
+    const subject = 'cognito-user';
+    const keys = await generateKeyPair('RS256');
+    const publicKey = { ...(await exportJWK(keys.publicKey)), alg: 'RS256', kid: 'sample' };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ keys: [publicKey] })),
+    );
+    const assignment = { role: 'passenger', flightId: 'OI318', seat: '14B', displayName: 'Ada' };
+    const getAssignment = vi.fn<(userId: string) => Promise<Record<string, unknown> | undefined>>(
+      async () => assignment,
+    );
+    const verify = createCognitoAuth(
+      issuer,
+      clientId,
+      getAssignment,
+      issuer + '/.well-known/jwks.json',
+    );
+    const sign = async (client: string, use: string, expiry = '5m', tokenIssuer = issuer) =>
+      new SignJWT({ client_id: client, token_use: use, openife_role: 'admin', openife_seat: '1A' })
+        .setIssuer(tokenIssuer)
+        .setSubject(subject)
+        .setIssuedAt()
+        .setExpirationTime(expiry)
+        .setProtectedHeader({ alg: 'RS256', kid: 'sample' })
+        .sign(keys.privateKey);
+
+    const bearer = 'Bearer ' + (await sign(clientId, 'access'));
+    await expect(verify(bearer)).resolves.toMatchObject({ subject, ...assignment });
+    await expect(verify('Bearer ' + (await sign(clientId, 'id')))).rejects.toMatchObject({
+      status: 401,
+    });
+    await expect(verify('Bearer ' + (await sign('wrong-client', 'access')))).rejects.toMatchObject({
+      status: 401,
+    });
+    await expect(verify('Bearer ' + (await sign(clientId, 'access', '-1m')))).rejects.toMatchObject(
+      { status: 401 },
+    );
+    await expect(
+      verify('Bearer ' + (await sign(clientId, 'access', '5m', issuer + '/other'))),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(getAssignment).toHaveBeenCalledExactlyOnceWith(subject);
+
+    getAssignment.mockResolvedValueOnce(undefined);
+    await expect(verify(bearer)).rejects.toMatchObject({
+      status: 403,
+      code: 'INVALID_FLIGHT_ASSIGNMENT',
+    });
+    getAssignment.mockResolvedValueOnce({ role: 'passenger', flightId: 'OI318' });
+    await expect(verify(bearer)).rejects.toMatchObject({
+      status: 403,
+      code: 'INVALID_FLIGHT_ASSIGNMENT',
+    });
+    getAssignment.mockRejectedValueOnce(new Error('storage error'));
+    await expect(verify(bearer)).rejects.toMatchObject({
+      status: 503,
+      code: 'IDENTITY_ASSIGNMENT_UNAVAILABLE',
+    });
+  });
+
   it('verifies JWKS signatures, audience and seat assignment', async () => {
     const issuer = 'https://auth.example.invalid';
     const keys = await generateKeyPair('ES256');

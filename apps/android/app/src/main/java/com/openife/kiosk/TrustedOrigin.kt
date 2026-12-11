@@ -23,3 +23,18 @@ internal data class TrustedOrigin private constructor(val scheme: String, val ho
         }
     }
 }
+
+internal class KioskOrigins(appUrl: String, identityOrigin: String) {
+    private val application = checkNotNull(TrustedOrigin.from(appUrl))
+    private val identity = identityOrigin.takeIf { it.isNotEmpty() }?.let {
+        checkNotNull(TrustedOrigin.from(it)).also { origin ->
+            require(origin.scheme == "https" && origin != application)
+        }
+    }
+
+    fun allowsNavigation(url: String): Boolean =
+        application.matches(url) || identity?.matches(url) == true
+
+    fun allowsMedia(committedPage: String?, requestUrl: String): Boolean =
+        committedPage != null && application.matches(committedPage) && application.matches(requestUrl)
+}

@@ -2,6 +2,7 @@ import { createApi, type ApiResponse } from '../api.js';
 import { requireEnv } from '../errors.js';
 import { geminiAssistant } from '../features/assistant.js';
 import { S3Catalog } from '../features/content.js';
+import { s3Frontend, type FrontendResponse } from '../features/frontend.js';
 import { productionAuth, productionOrigin, productionStore } from '../runtime.js';
 
 interface ApiEvent {
@@ -15,8 +16,20 @@ interface ApiEvent {
 }
 
 let application: ReturnType<typeof createApi> | undefined;
+let frontend: ReturnType<typeof s3Frontend> | undefined;
 
-export async function handler(event: ApiEvent): Promise<ApiResponse> {
+export async function handler(event: ApiEvent): Promise<ApiResponse | FrontendResponse> {
+  const frontendBucket = process.env['FRONTEND_BUCKET'];
+  if (frontendBucket && /^\/app(?:\/|$)/.test(event.path)) {
+    frontend ??= s3Frontend(frontendBucket);
+    return frontend(
+      event.httpMethod,
+      event.path,
+      event.headers ?? {},
+      event.requestContext.requestId,
+    );
+  }
+
   application ??= createApi({
     store: productionStore(),
     catalog: new S3Catalog(requireEnv('CATALOG_BUCKET')),

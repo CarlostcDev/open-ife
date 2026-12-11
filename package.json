@@ -11,6 +11,8 @@
     "test:e2e": "playwright test",
     "typecheck": "tsc -p backend/tsconfig.json --noEmit && tsc -p packages/contracts/tsconfig.json --noEmit",
     "demo:serve": "node scripts/demo.mjs",
+    "build:academy": "node infrastructure/academy-web.mjs",
+    "seed:academy": "tsx infrastructure/academy-seed.ts",
     "package:aws": "node infrastructure/build-lambda.mjs",
     "test:infra": "node infrastructure/verify-artifacts.mjs"
   },
@@ -31,6 +33,7 @@
     "@aws-sdk/client-s3": "^3.1189.0",
     "@aws-sdk/client-secrets-manager": "^3.1189.0",
     "@aws-sdk/lib-dynamodb": "^3.1189.0",
+    "@aws-sdk/util-dynamodb": "^3.996.10",
     "@fontsource/dm-mono": "^5.3.1",
     "@fontsource/manrope": "^5.3.2",
     "@fontsource/playfair-display": "^5.3.1",

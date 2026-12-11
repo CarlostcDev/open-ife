@@ -6,6 +6,7 @@ plugins {
 }
 
 val productionUrl = providers.gradleProperty("openIfeProductionUrl").orElse("")
+val identityOrigin = providers.gradleProperty("openIfeIdentityOrigin").orElse("")
 val demoUrl = "http://localhost:4200/"
 
 fun validatedHttpsUrl(value: String): String? {
@@ -13,6 +14,12 @@ fun validatedHttpsUrl(value: String): String? {
     if (uri.scheme != "https" || uri.host.isNullOrBlank() || uri.userInfo != null || uri.fragment != null || uri.port !in -1..65535 || uri.port == 0) {
         return null
     }
+    return uri.toASCIIString()
+}
+
+fun validatedIdentityOrigin(value: String): String? {
+    val uri = validatedHttpsUrl(value)?.let(::URI) ?: return null
+    if (uri.rawQuery != null || uri.rawPath !in setOf("", "/")) return null
     return uri.toASCIIString()
 }
 
@@ -38,9 +45,11 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             buildConfigField("String", "OPENIFE_URL", stringLiteral(demoUrl))
+            buildConfigField("String", "OPENIFE_IDENTITY_ORIGIN", stringLiteral(""))
         }
         release {
             buildConfigField("String", "OPENIFE_URL", stringLiteral(validatedHttpsUrl(productionUrl.get()) ?: ""))
+            buildConfigField("String", "OPENIFE_IDENTITY_ORIGIN", stringLiteral(validatedIdentityOrigin(identityOrigin.get()) ?: ""))
         }
     }
 
@@ -59,10 +68,27 @@ kotlin {
 
 val validateProductionUrl = tasks.register("validateProductionUrl") {
     val productionUrlValue = productionUrl
+    val identityOriginValue = identityOrigin
     inputs.property("openIfeProductionUrl", productionUrlValue)
+    inputs.property("openIfeIdentityOrigin", identityOriginValue)
     doLast {
-        require(validatedHttpsUrl(productionUrlValue.get()) != null) {
+        val app = validatedHttpsUrl(productionUrlValue.get())
+        require(app != null) {
             "Establece -PopenIfeProductionUrl=https://<origen>/ con una URL HTTPS válida"
+        }
+        val identity = identityOriginValue.get()
+        if (identity.isNotEmpty()) {
+            val validated = validatedIdentityOrigin(identity)
+            require(validated != null) {
+                "Establece -PopenIfeIdentityOrigin=https://<origen> sin ruta, parámetros ni credenciales"
+            }
+            val appUri = URI(app)
+            val identityUri = URI(validated)
+            val appPort = appUri.port.takeIf { it > 0 } ?: 443
+            val identityPort = identityUri.port.takeIf { it > 0 } ?: 443
+            require(!appUri.host.equals(identityUri.host, ignoreCase = true) || appPort != identityPort) {
+                "El origen de identidad debe ser distinto del origen de OpenIFE"
+            }
         }
     }
 }

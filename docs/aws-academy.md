@@ -1,5 +1,7 @@
 # Preparación de AWS Academy
 
+El despliegue del laboratorio está documentado en el [registro técnico](despliegue-academy.md).
+
 ## Artefactos locales
 
 Ejecuta estos comandos desde la raíz con Node.js 22.22 o una versión admitida por `package.json`.
