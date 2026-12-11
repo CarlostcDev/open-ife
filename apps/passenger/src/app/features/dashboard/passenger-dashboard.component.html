@@ -1,38 +1,49 @@
 <div class="cabin-shell" [style.--cabin-brightness]="prefs.value().brightness / 100">
   <a class="skip" href="#content">{{ prefs.text('Saltar al contenido', 'Skip to content') }}</a>
-  <header class="topbar">
-    <a class="wordmark" routerLink="/" aria-label="OpenIFE"><span class="mark" aria-hidden="true">⌁</span><span>OPEN<span>IFE</span></span></a>
-    <div class="flight-chip" role="status">
-      <span class="signal" [class.offline]="data.connectivity() !== 'online'"></span>
-      @if (api.demo()) { <span>{{ prefs.text('DEMOSTRACIÓN LOCAL', 'LOCAL DEMO') }}</span> }
-      <span>{{ data.connectivity() === 'online' ? prefs.text('CONECTADO', 'CONNECTED') : data.connectivity() === 'offline' ? prefs.text('SIN CONEXIÓN', 'OFFLINE') : prefs.text('CONECTANDO', 'CONNECTING') }}</span>
-      <b>{{ data.flight()?.flight?.flightNumber }}</b>
-    </div>
-    <div class="top-actions">
-      <button class="help-button" (click)="modal.set('assistance')">{{ prefs.text('Solicitar ayuda', 'Request help') }}</button>
-      <button class="icon-button" (click)="modal.set('settings')" [attr.aria-label]="prefs.text('Ajustes', 'Settings')">⚙</button>
-      <span class="seat-tag">{{ api.identity()?.seat }}</span>
+  <header class="cabin-header">
+    <div class="header-inner">
+      <a class="brand-link" routerLink="/" aria-label="OpenIFE"><ife-brand /></a>
+      <div class="header-meta">
+        @if (data.flight(); as current) {
+          <div class="flight-id"><ife-icon name="plane" /><span>{{ current.flight.flightNumber }}</span></div>
+        }
+        <div class="link-state" role="status" [class.is-offline]="data.connectivity() === 'offline'">
+          <span class="status-dot" aria-hidden="true"></span>
+          @switch (data.connectivity()) {
+            @case ('online') { <span>{{ prefs.text('Conectado', 'Connected') }}</span> }
+            @case ('offline') { <span>{{ prefs.text('Sin conexión', 'Offline') }}</span> }
+            @default { <span>{{ prefs.text('Conectando', 'Connecting') }}</span> }
+          }
+        </div>
+        @if (api.demo()) { <span class="demo-label">{{ prefs.text('Modo demo', 'Demo mode') }}</span> }
+      </div>
+      <div class="header-actions">
+        <button class="header-button help" type="button" (click)="modal.set('assistance')" [attr.aria-label]="prefs.text('Solicitar ayuda', 'Request help')">
+          <ife-icon name="bell" /><span>{{ prefs.text('Solicitar ayuda', 'Request help') }}</span>
+        </button>
+        <button class="header-button" type="button" (click)="modal.set('settings')" [attr.aria-label]="prefs.text('Ajustes', 'Settings')">
+          <ife-icon name="settings" />
+        </button>
+        @if (api.identity()?.seat; as seat) {
+          <span class="seat-tag" [attr.aria-label]="prefs.text('Asiento ', 'Seat ') + seat">{{ seat }}</span>
+        }
+      </div>
     </div>
   </header>
-  @if (data.flight(); as current) {
-    <section class="journey-strip" [attr.aria-label]="prefs.text('Ruta', 'Route')">
-      <div class="city"><small>{{ prefs.text('SALIDA', 'DEPARTURE') }}</small><strong>{{ current.flight.origin }}</strong><span>{{ current.flight.departure }}</span></div>
-      <div class="route-progress">
-        <div class="route-line"><i [style.width.%]="current.flight.progress ?? 0"></i><b [style.left.%]="current.flight.progress ?? 0">✦</b></div>
-        <span>{{ current.flight.progress === null ? '—' : current.flight.progress + '%' }} · {{ current.flight.eta ?? '—' }}</span>
-      </div>
-      <div class="city align-right"><small>{{ prefs.text('LLEGADA', 'ARRIVAL') }}</small><strong>{{ current.flight.destination }}</strong><span>{{ current.flight.arrival }}</span></div>
-    </section>
-  }
-  <nav class="rail" [attr.aria-label]="prefs.text('Cabina', 'Cabin')">
-    @for (section of sections; track section.url) {
-      <a [routerLink]="section.url" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
-        <span aria-hidden="true">{{ section.icon }}</span>
-        <small>{{ prefs.text(section.es, section.en) }}</small>
-      </a>
-    }
+
+  <main id="content" class="cabin-stage" tabindex="-1"><router-outlet /></main>
+
+  <nav class="cabin-navigation" [attr.aria-label]="prefs.text('Cabina', 'Cabin')">
+    <div class="nav-inner">
+      @for (section of sections; track section.url) {
+        <a [routerLink]="section.url" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+          <ife-icon [name]="section.icon" />
+          <span>{{ prefs.text(section.es, section.en) }}</span>
+        </a>
+      }
+    </div>
   </nav>
-  <main id="content" class="stage" tabindex="-1"><router-outlet /></main>
 </div>
+
 @if (modal() === 'settings') { <ife-settings (closed)="modal.set(null)" /> }
 @if (modal() === 'assistance') { <ife-service-request (closed)="modal.set(null)" /> }

@@ -1,11 +1,12 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
 import { AssistanceStatus, OrderStatus, operationsResponseSchema } from '../../contracts/src/index';
 import { OpenIfeApi } from './api';
+import { IfeIcon } from './icon';
 
 @Component({
   selector: 'ife-operations',
-  imports: [CurrencyPipe, DatePipe],
+  imports: [CurrencyPipe, DatePipe, IfeIcon],
   templateUrl: './operations-board.html',
   styleUrl: './operations-board.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,6 +19,10 @@ export class OperationsBoard {
   protected readonly loading = signal(true);
   protected readonly busy = signal<string | null>(null);
   protected readonly showClosed = signal(false);
+  protected readonly activeOrders = computed(() => this.rows().orders.filter((order) => order.status === 'pending' || order.status === 'accepted'));
+  protected readonly activeAssistance = computed(() => this.rows().assistance.filter((request) => request.status !== 'resolved'));
+  protected readonly visibleOrders = computed(() => this.showClosed() ? this.rows().orders : this.activeOrders());
+  protected readonly visibleAssistance = computed(() => this.showClosed() ? this.rows().assistance : this.activeAssistance());
   protected readonly orderLabels: Record<OrderStatus, string> = { pending: 'Pendiente', accepted: 'Aceptado', fulfilled: 'Entregado', cancelled: 'Cancelado' };
   protected readonly assistanceLabels: Record<AssistanceStatus, string> = { open: 'Abierta', acknowledged: 'En atención', resolved: 'Resuelta' };
   protected readonly categories = { general: 'General', medical: 'Médica', accessibility: 'Accesibilidad' };

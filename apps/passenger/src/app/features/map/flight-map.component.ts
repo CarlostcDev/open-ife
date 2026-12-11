@@ -1,14 +1,19 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, effect, inject, signal, viewChild } from '@angular/core';
-import type { GeoJSONSource, Map } from 'maplibre-gl';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, effect, inject, signal, viewChild } from '@angular/core';
+import type { GeoJSONSource, Map, Marker } from 'maplibre-gl';
+import type { FlightResponse } from '../../../../../../packages/contracts/src/index';
 import { CabinData } from '../../core/services/cabin-data';
 import { Preferences } from '../../core/services/preferences';
-import { routeFeatures, worldStyle } from './map-style';
+import { earthLayer, earthSource, useAtlas } from './earth-atlas';
+import { routeBounds, routeFeatures, worldStyle } from './map-style';
+
+type MapLibre = typeof import('maplibre-gl');
 
 @Component({
   selector: 'ife-flight-map',
   templateUrl: './flight-map.component.html',
   styleUrl: './flight-map.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
 })
 export class FlightMapComponent {
   protected readonly data = inject(CabinData);
@@ -16,51 +21,140 @@ export class FlightMapComponent {
   protected readonly globe = signal(false);
   protected readonly ready = signal(false);
   protected readonly unavailable = signal(false);
+  protected readonly satellite = signal(false);
   private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
   private readonly destroy = inject(DestroyRef);
   private map?: Map;
-  private initialized = false;
+  private lib?: MapLibre;
+  private airportLabels: Marker[] = [];
+  private aircraft?: Marker;
+  private fitFlight?: string;
+  private releaseAtlas?: () => void;
 
   constructor() {
     afterNextRender(() => { void this.createMap(); });
     effect(() => {
       const current = this.data.flight();
       if (!current || !this.ready()) return;
-      const source = this.map?.getSource<GeoJSONSource>('flight');
-      source?.setData(routeFeatures(current.flight, current.telemetry?.headingDegrees));
-      if (!this.initialized) {
-        this.initialized = true;
-        this.map?.setCenter(current.flight.coordinates ?? current.flight.originCoordinates);
+      this.map?.getSource<GeoJSONSource>('flight')?.setData(routeFeatures(current.flight));
+      if (this.fitFlight !== current.flight.id) {
+        this.fitFlight = current.flight.id;
+        this.setAirports(current.flight);
+        this.fit(current.flight, 0);
       }
+      this.setAircraft(current);
     });
-    this.destroy.onDestroy(() => this.map?.remove());
+    this.destroy.onDestroy(() => {
+      this.aircraft?.remove();
+      for (const marker of this.airportLabels) marker.remove();
+      this.map?.remove();
+      this.releaseAtlas?.();
+    });
   }
 
   protected toggleProjection(): void {
     this.globe.update((value) => !value);
     this.map?.setProjection({ type: this.globe() ? 'globe' : 'mercator' });
-    if (this.globe() && (this.map?.getZoom() ?? 0) > 3) this.map?.setZoom(2.4);
+    if (this.globe()) {
+      const flight = this.data.flight()?.flight;
+      this.map?.jumpTo({
+        center: flight?.coordinates ?? flight?.originCoordinates ?? [0, 28],
+        zoom: 1.15,
+      });
+    } else {
+      this.center();
+    }
   }
 
   protected center(): void {
     const current = this.data.flight()?.flight;
-    if (current) this.map?.flyTo({ center: current.coordinates ?? current.originCoordinates, essential: false });
+    if (current) this.fit(current, this.duration());
+  }
+
+  protected world(): void {
+    this.map?.easeTo({ center: [0, 20], zoom: this.globe() ? 1.05 : 1, duration: this.duration() });
+  }
+
+  protected zoom(change: number): void {
+    if (this.map) this.map.zoomTo(this.map.getZoom() + change, { duration: this.duration() });
+  }
+
+  private fit(flight: FlightResponse['flight'], duration: number): void {
+    this.map?.fitBounds(routeBounds(flight), { padding: { top: 72, right: 68, bottom: 86, left: 44 }, maxZoom: this.globe() ? 3.2 : 3.7, duration });
+  }
+
+  private duration(): number {
+    return this.prefs.value().reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 550;
+  }
+
+  private setAirports(flight: FlightResponse['flight']): void {
+    const { lib, map } = this;
+    if (!lib || !map) return;
+    for (const label of this.airportLabels) label.remove();
+    this.airportLabels = [
+      { code: flight.originCode, position: flight.originCoordinates },
+      { code: flight.destinationCode, position: flight.destinationCoordinates },
+    ].map(({ code, position }) => {
+      const label = document.createElement('span');
+      label.className = 'map-airport-label';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = code;
+      return new lib.Marker({ element: label, anchor: 'top', offset: [0, 12] }).setLngLat(position).addTo(map);
+    });
+  }
+
+  private setAircraft(response: FlightResponse): void {
+    const { lib, map } = this;
+    const location = response.flight.coordinates;
+    if (!lib || !map || !location) {
+      this.aircraft?.remove();
+      this.aircraft = undefined;
+      return;
+    }
+    if (!this.aircraft) {
+      const pin = document.createElement('span');
+      pin.className = 'map-aircraft';
+      pin.setAttribute('aria-hidden', 'true');
+      this.aircraft = new lib.Marker({ element: pin, rotationAlignment: 'map' }).setLngLat(location).addTo(map);
+    }
+    this.aircraft.setLngLat(location).setRotation(response.telemetry?.headingDegrees ?? 0);
   }
 
   private async createMap(): Promise<void> {
     try {
       const lib = await import('maplibre-gl');
       if (this.destroy.destroyed) return;
+      this.lib = lib;
       lib.setWorkerUrl(new URL('maplibre/maplibre-gl-worker.mjs', document.baseURI).href);
-      this.map = new lib.Map({
+      const map = new lib.Map({
         container: this.container().nativeElement,
-        style: worldStyle, center: [-17, 53], zoom: 2.4,
-        attributionControl: false, renderWorldCopies: false,
+        style: worldStyle, center: [-17, 47], zoom: 2,
+        minZoom: 0.65, maxZoom: 6, maxPitch: 0,
+        attributionControl: false, renderWorldCopies: true,
+        dragRotate: false, pitchWithRotate: false, touchPitch: false,
+        scrollZoom: false,
+        locale: { 'Map.Title': this.prefs.text('Mapa interactivo del vuelo', 'Interactive flight map') },
       });
-      this.map.addControl(new lib.NavigationControl({ showCompass: false }), 'bottom-right');
-      this.map.addControl(new lib.AttributionControl({ compact: true, customAttribution: 'Natural Earth' }), 'bottom-left');
-      this.map.on('load', () => { this.ready.set(true); this.unavailable.set(false); });
-      this.map.on('error', () => { if (!this.ready()) this.unavailable.set(true); });
+      this.map = map;
+      map.touchZoomRotate.disableRotation();
+      map.on('load', () => {
+        this.ready.set(true);
+        this.unavailable.set(false);
+        void this.addImagery(lib, map);
+      });
+      map.on('error', () => { if (!this.ready()) this.unavailable.set(true); });
     } catch { this.unavailable.set(true); }
+  }
+
+  private async addImagery(lib: MapLibre, map: Map): Promise<void> {
+    const atlas = useAtlas(lib);
+    this.releaseAtlas = atlas.release;
+    try {
+      await atlas.ready;
+      if (this.destroy.destroyed) return;
+      map.addSource('earth', earthSource);
+      map.addLayer(earthLayer, 'borders');
+      this.satellite.set(true);
+    } catch { this.satellite.set(false); }
   }
 }

@@ -1,18 +1,22 @@
-<main>
-  <header>
-    <div><p>OPENIFE / ADMINISTRACIÓN</p><h1>Operaciones de flota</h1></div>
-    <div>
-      @if (api.demo()) { <p>Demostración local</p> }
-      @if (!api.demo()) { <button (click)="api.signOut()">Cerrar sesión</button> }
-    </div>
+<ife-console-header area="Administración" />
+<main class="console-page" id="console-content" tabindex="-1">
+  <header class="console-page-heading">
+    <h1>Operaciones de flota</h1>
   </header>
-  <nav aria-label="Administración">
-    <button [attr.aria-pressed]="tab() === 'flights'" (click)="tab.set('flights')">Vuelos</button>
-    <button [attr.aria-pressed]="tab() === 'catalog'" (click)="tab.set('catalog')">Catálogo</button>
-    <button [attr.aria-pressed]="tab() === 'menu'" (click)="tab.set('menu')">Carta</button>
-    <button [attr.aria-pressed]="tab() === 'operations'" (click)="tab.set('operations')">Actividad</button>
-  </nav>
-  @let selection = tab();
-  @if (selection === 'operations') { <ife-operations /> }
-  @else { <ife-fleet-editor [resource]="selection" /> }
+  <div class="workspace">
+    <nav class="workspace-nav" aria-label="Administración">
+      @for (section of sections; track section.key) {
+        <button type="button" class="workspace-link" [attr.aria-pressed]="tab() === section.key" (click)="tab.set(section.key)">
+          <ife-icon [name]="section.icon" />
+          <span>{{ section.name }}</span>
+          <ife-icon class="workspace-chevron" name="chevron-right" />
+        </button>
+      }
+    </nav>
+    <div class="workspace-content">
+      @let selection = tab();
+      @if (selection === 'operations') { <ife-operations /> }
+      @else { <ife-fleet-editor [resource]="selection" /> }
+    </div>
+  </div>
 </main>

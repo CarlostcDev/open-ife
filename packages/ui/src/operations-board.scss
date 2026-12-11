@@ -1,7 +1,154 @@
-.operations { margin-block: 1.5rem; }
-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
-.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1rem; }
-article { background: #0c2638; border: 1px solid #264657; border-radius: 12px; padding: 1rem; margin-block: .6rem; }
-article header span { color: #aaebe5; }
-ul { padding-left: 1.2rem; }
-button { border: 1px solid #3c6171; border-radius: 6px; background: #16384a; color: #edfaff; padding: .5rem .85rem; margin: .2rem; }
+:host { display: block; }
+
+.operations-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-block-end: 1.15rem;
+}
+
+.operations-toolbar h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -.045em;
+}
+
+.operations-sync {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .35rem 0 0;
+  color: var(--console-muted);
+  font-size: .82rem;
+}
+
+.operations-sync::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--console-success);
+}
+
+.operations-actions, .ticket-actions {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.queue {
+  overflow: clip;
+  border: 1px solid var(--console-line);
+  border-radius: 16px;
+  background: var(--console-surface);
+}
+
+.queue-heading {
+  display: flex;
+  gap: .85rem;
+  align-items: center;
+  padding: 1rem;
+  border-bottom: 1px solid var(--console-line);
+  background: var(--console-rail);
+}
+
+.queue-heading h3 { margin: 0; font-size: 1.125rem; }
+
+.queue-heading p { margin: 0; color: var(--console-muted); font-size: .83rem; }
+
+.queue-content { padding: .75rem; }
+
+.ticket {
+  display: grid;
+  gap: .9rem;
+  padding: .9rem;
+  border: 1px solid var(--console-line);
+  border-radius: 12px;
+  background: var(--console-lifted);
+}
+
+.ticket + .ticket { margin-top: .65rem; }
+
+.ticket-heading, .ticket-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+}
+
+.seat { display: flex; align-items: baseline; gap: .55rem; }
+
+.seat span, .ticket-meta { color: var(--console-muted); font-size: .85rem; }
+
+.seat strong { font: 1.42rem/1.1 var(--console-mono); color: var(--console-text); }
+
+.ticket-status {
+  padding: .27rem .58rem;
+  border-radius: 6px;
+  font-size: .76rem;
+  font-weight: 800;
+  background: #ffb96a19;
+  color: var(--console-accent);
+}
+
+.ticket-status:is([data-status='accepted'], [data-status='acknowledged']) {
+  background: #cbb8fb20;
+  color: #e5d7ff;
+}
+
+.ticket-status:is([data-status='fulfilled'], [data-status='resolved']) {
+  background: #aed8b61b;
+  color: var(--console-success);
+}
+
+.ticket-status[data-status='cancelled'], .ticket-category[data-category='medical'] {
+  color: var(--console-danger);
+}
+
+.ticket-status[data-status='cancelled'] { background: #ffb1b81a; }
+
+.ticket-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .25rem;
+}
+
+.ticket-lines span {
+  display: inline-block;
+  min-width: 1.6rem;
+  color: var(--console-accent);
+  font: .9rem var(--console-mono);
+}
+
+.ticket-meta strong { color: var(--console-text); }
+
+.ticket-meta time { font-family: var(--console-mono); }
+
+.ticket-actions { border-top: 1px solid var(--console-line); padding-top: .75rem; }
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 185px;
+  gap: .65rem;
+  padding: 1rem;
+  color: var(--console-muted);
+  text-align: center;
+}
+
+.empty-state p { margin: 0; }
+
+@media (max-width: 740px) { .columns { grid-template-columns: minmax(0, 1fr); } }

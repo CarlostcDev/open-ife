@@ -1,0 +1,205 @@
+:host {
+  display: block;
+}
+
+.flight-page {
+  display: grid;
+  gap: 20px;
+}
+
+.flight-page-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 11px 20px;
+
+  h1 {
+    margin: 0;
+    color: var(--text, #fff7ec);
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    margin: 7px 0 0;
+    color: var(--text-muted, #c8c0ce);
+    font-size: 1rem;
+
+    span {
+      padding-inline: 4px;
+      color: var(--accent, #ffbd79);
+    }
+  }
+}
+
+.simulator-button {
+  min-height: 44px;
+}
+
+.flight-notice {
+  margin: 0;
+  color: #ffd2a3;
+}
+
+.flight-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+
+  &:has(.telemetry-panel) {
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 20vw, 265px);
+  }
+}
+
+.telemetry-panel,
+.destination-summary {
+  min-width: 0;
+  padding: clamp(16px, 1.8vw, 23px);
+  border: 1px solid var(--border, #494453);
+  border-radius: 20px;
+  background: var(--surface, #24212f);
+  color: var(--text, #fff7ec);
+}
+
+.telemetry-header h2,
+.destination-summary h2 {
+  margin: 0;
+  color: var(--text, #fff7ec);
+  font-size: clamp(1.12rem, 1.7vw, 1.35rem);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.telemetry-source {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 9px 0 11px;
+  color: var(--text-muted, #c8c0ce);
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.4;
+
+  i {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--accent, #ffbd79);
+  }
+
+  &.live i {
+    background: #a4d6aa;
+  }
+}
+
+div.telemetry-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 0;
+
+  article {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 12px 0;
+    border: 0;
+    border-top: 1px solid var(--border, #494453);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  span {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text-muted, #c8c0ce);
+    font-size: 0.75rem;
+    letter-spacing: 0.065em;
+    line-height: 1.2;
+  }
+
+  strong {
+    margin: 0;
+    color: var(--text, #fff7ec);
+    font-size: 1.28rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+}
+
+.destination-summary {
+  display: grid;
+  grid-template-columns: minmax(160px, .7fr) minmax(0, 1.3fr);
+  gap: 18px 22px;
+  line-height: 1.48;
+
+  h2 span {
+    display: block;
+    margin-top: 4px;
+    color: var(--accent, #ffbd79);
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: var(--text-muted, #c8c0ce);
+  }
+
+  .destination-zone {
+    font-size: 0.85rem;
+  }
+}
+
+.destination-places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 13px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 12px;
+    border: 1px solid var(--border, #494453);
+    border-radius: 12px;
+  }
+
+  p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 980px) {
+  .flight-layout:has(.telemetry-panel) {
+    grid-template-columns: 1fr;
+  }
+
+  div.telemetry-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+  }
+}
+
+@media (max-width: 620px) {
+  .flight-page {
+    gap: 14px;
+  }
+
+  .flight-page-heading {
+    align-items: start;
+  }
+
+  .destination-summary {
+    grid-template-columns: 1fr;
+  }
+
+  div.telemetry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

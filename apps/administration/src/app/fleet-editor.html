@@ -1,37 +1,89 @@
-<section>
-  <header><h2>{{ title() }}</h2><button (click)="edit()">Crear registro</button></header>
-  @if (notice()) { <p role="status">{{ notice() }}</p> }
-  @if (editing()) {
-    <form (ngSubmit)="save()">
-      <label>Identificador <input name="identifier" required [ngModel]="identifier()" (ngModelChange)="identifier.set($event)" /></label>
-      @for (field of fields(); track field.key) {
-        <label>
-          {{ field.label }}
-          @switch (field.type) {
-            @case ('json') { <textarea [name]="field.key" [(ngModel)]="values[field.key]" rows="4" [required]="!field.optional"></textarea> }
-            @case ('boolean') { <input type="checkbox" [name]="field.key" [(ngModel)]="values[field.key]" /> }
-            @default {
-              @if (field.key === 'category') {
-                <select [name]="field.key" [(ngModel)]="values[field.key]" required>
-                  <option value="Comida">Comida</option><option value="Bebidas">Bebidas</option><option value="Dulces">Dulces</option>
-                </select>
-              } @else {
-                <input [name]="field.key" [(ngModel)]="values[field.key]" [type]="field.type" step="any" [required]="!field.optional" />
-              }
-            }
-          }
-        </label>
+<section class="fleet-panel" aria-labelledby="fleet-section-title">
+  <header class="fleet-heading">
+    <span class="console-glyph"><ife-icon [name]="settings().icon" /></span>
+    <div>
+      <h2 id="fleet-section-title">{{ settings().title }}</h2>
+      @if (!loading()) {
+        <p>{{ records().length }} {{ records().length === 1 ? 'registro' : 'registros' }}</p>
       }
+    </div>
+    @if (!editing()) {
+      <button #addButton type="button" class="console-button console-button--primary fleet-create" (click)="edit()">
+        <ife-icon name="plus" /> Crear registro
+      </button>
+    }
+  </header>
+  @if (notice()) { <p class="console-message" role="status">{{ notice() }}</p> }
+  @if (failure()) { <p class="console-message" role="alert">{{ failure() }}</p> }
+  @if (editing()) {
+    <form class="editor" #editor="ngForm" (ngSubmit)="save()">
+      <fieldset [disabled]="busy()">
+        <legend>{{ existing() ? 'Editar registro' : 'Nuevo registro' }}</legend>
+        <div class="editor-fields">
+          <label>
+            <span>Identificador</span>
+            <input #identifierField name="identifier" [readOnly]="existing()" required [ngModel]="identifier()" (ngModelChange)="identifier.set($event)" />
+          </label>
+          @for (field of fields(); track field.key) {
+            <label [class.field-wide]="field.type === 'json' || field.key === 'description'" [class.field-check]="field.type === 'boolean'">
+              <span>{{ field.label }} @if (field.optional) { <small>Opcional</small> }</span>
+              @switch (field.type) {
+                @case ('json') {
+                  <textarea [name]="field.key" [(ngModel)]="values[field.key]" rows="4" [required]="!field.optional" spellcheck="false"></textarea>
+                }
+                @case ('boolean') {
+                  <input type="checkbox" [name]="field.key" [(ngModel)]="values[field.key]" />
+                }
+                @default {
+                  @if (field.key === 'category') {
+                    <select [name]="field.key" [(ngModel)]="values[field.key]" required>
+                      <option value="Comida">Comida</option>
+                      <option value="Bebidas">Bebidas</option>
+                      <option value="Dulces">Dulces</option>
+                    </select>
+                  } @else if (field.key === 'description') {
+                    <textarea [name]="field.key" [(ngModel)]="values[field.key]" rows="3" [required]="!field.optional"></textarea>
+                  } @else {
+                    <input [name]="field.key" [(ngModel)]="values[field.key]" [type]="field.type" step="any" [required]="!field.optional" />
+                  }
+                }
+              }
+            </label>
+          }
+        </div>
+      </fieldset>
       <footer>
-        <button type="submit" [disabled]="busy()">Guardar cambios</button>
-        <button type="button" (click)="editing.set(false)">Cancelar</button>
+        <button type="submit" class="console-button console-button--primary" [disabled]="busy() || editor.invalid">Guardar cambios</button>
+        <button type="button" class="console-button" [disabled]="busy()" (click)="closeForm()">Cancelar</button>
       </footer>
     </form>
-  } @else {
-    <ul>
+  } @else if (loading() && !records().length) {
+    <p class="fleet-empty" role="status">Cargando registros…</p>
+  } @else if (records().length) {
+    <ul class="fleet-list" role="list">
       @for (record of records(); track record['id']) {
-        <li><span><strong>{{ label(record) }}</strong><small>{{ record['id'] }}</small></span><button (click)="edit(record)">Editar {{ label(record) }}</button></li>
-      } @empty { <li>Sin registros disponibles.</li> }
+        <li class="fleet-row">
+          <div class="fleet-row-label">
+            <span class="fleet-row-icon"><ife-icon [name]="settings().icon" /></span>
+            <div>
+              <strong>{{ label(record) }}</strong>
+              <small>{{ record['id'] }}</small>
+            </div>
+          </div>
+          @if (details(record); as metadata) { <span class="fleet-details">{{ metadata }}</span> }
+          <div class="fleet-row-actions">
+            @if (resource() === 'menu') {
+              <span class="availability" [class.availability-open]="record['available'] === true">{{ record['available'] === true ? 'Disponible' : 'No disponible' }}</span>
+              <span class="fleet-price">{{ price(record) | currency:'EUR' }}</span>
+            }
+            <button type="button" class="console-button" #editButton [attr.aria-label]="'Editar ' + label(record)" (click)="edit(record, editButton)">
+              <ife-icon name="pencil" /> Editar
+            </button>
+          </div>
+        </li>
+      }
     </ul>
+  } @else if (!failure()) {
+    <p class="fleet-empty">Sin registros disponibles.</p>
   }
 </section>

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { IfeIcon } from '../../../../../../packages/ui/src/icon';
 import { Preferences } from '../../core/services/preferences';
 import { SeatConversation, type ConversationKind, type ConversationNotice } from './seat-conversation';
 import { SeatSignaling } from './seat-signaling';
@@ -32,7 +33,7 @@ const kindLabels: Record<ConversationKind, readonly [string, string]> = {
 
 @Component({
   selector: 'ife-connect',
-  imports: [FormsModule],
+  imports: [FormsModule, IfeIcon],
   providers: [SeatSignaling, SeatConversation],
   templateUrl: './connect.component.html',
   styleUrl: './connect.component.scss',

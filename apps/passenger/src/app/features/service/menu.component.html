@@ -4,36 +4,40 @@
     <p role="status">{{ notice() }}</p>
   </header>
   <div class="menu-toolbar">
-    <div class="category-tabs">
+    <div class="category-tabs" role="group" [attr.aria-label]="prefs.text('Categorías de la carta', 'Menu categories')">
       @for (option of categories; track option) {
         <button [class.active]="category() === option" [attr.aria-pressed]="category() === option" (click)="category.set(option)">{{ categoryLabel(option) }}</button>
       }
     </div>
-    <div>
+    <div class="order-actions">
       <button class="ghost" (click)="openHistory()">{{ prefs.text('Actividad', 'Activity') }}</button>
-      <button class="cart-button" (click)="showCart.set(true)">{{ prefs.text('Pedido', 'Order') }} <b>{{ count() }}</b></button>
+      <button class="primary cart-button" (click)="showCart.set(true)">{{ prefs.text('Pedido', 'Order') }} <b>{{ count() }}</b></button>
     </div>
   </div>
   <div class="menu-grid">
     @for (item of items(); track item.id) {
       <article class="menu-card">
-        <div class="food-icon" aria-hidden="true">{{ item.icon ?? '◒' }}</div>
-        <div>
-          <span>{{ categoryLabel(item.category) }}</span>
+        <div class="food-icon" aria-hidden="true">
+          <ife-icon [name]="item.category === 'Bebidas' ? 'cup' : item.category === 'Comida' ? 'utensils' : 'bag'" />
+        </div>
+        <div class="menu-copy">
+          <span class="menu-category">{{ categoryLabel(item.category) }}</span>
           <h2>{{ item.name }}</h2>
           <p>{{ item.description }}</p>
           <footer>
             <strong>{{ item.price | currency:'EUR' }}</strong>
-            <button type="button" class="add" [attr.aria-label]="prefs.text('Añadir ', 'Add ') + item.name" (click)="change(item, 1)">+</button>
+            <button type="button" class="ghost add" [attr.aria-label]="prefs.text('Añadir ', 'Add ') + item.name" (click)="change(item, 1)">
+              <ife-icon name="plus" />
+            </button>
           </footer>
         </div>
       </article>
-    } @empty { <p>{{ prefs.text('Sin productos en esta categoría.', 'No items in this category.') }}</p> }
+    } @empty { <p class="menu-empty">{{ prefs.text('Sin productos en esta categoría.', 'No items in this category.') }}</p> }
   </div>
 </section>
 @if (showCart()) {
   <ife-dialog [title]="prefs.text('Tu pedido', 'Your order')" (closed)="showCart.set(false)">
-    <p>{{ prefs.text('Asiento', 'Seat') }} {{ api.identity()?.seat }}</p>
+    <p class="seat-label">{{ prefs.text('Asiento', 'Seat') }} {{ api.identity()?.seat }}</p>
     <p role="status">{{ notice() }}</p>
     @for (line of lines(); track line.item.id) {
       <p class="cart-line">
@@ -43,8 +47,10 @@
         <button class="ghost" [disabled]="busy() || line.quantity >= 10" [attr.aria-label]="prefs.text('Añadir unidad', 'Add one')" (click)="change(line.item, 1)">+</button>
       </p>
     } @empty { <p>{{ prefs.text('Tu pedido está vacío.', 'Your order is empty.') }}</p> }
-    <p>Total · {{ total() | currency:'EUR' }}</p>
-    <button class="primary" [disabled]="busy() || !count()" (click)="send()">{{ prefs.text('Enviar pedido', 'Place order') }}</button>
+    <footer class="cart-summary">
+      <strong>Total · {{ total() | currency:'EUR' }}</strong>
+      <button class="primary" [disabled]="busy() || !count()" (click)="send()">{{ prefs.text('Enviar pedido', 'Place order') }}</button>
+    </footer>
   </ife-dialog>
 }
 @if (showHistory()) {

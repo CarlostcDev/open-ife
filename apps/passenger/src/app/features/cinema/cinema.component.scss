@@ -1,13 +1,107 @@
-.film-filter { display: grid; gap: .5rem; width: min(100%, 380px); margin-block: 0 1.5rem; }
-.film { padding: .8rem; border-radius: 12px; background: #0b2638; border: 1px solid #264a59; }
-.film h2 { font-size: 1.1rem; }
-.film p { color: #b7cbd4; }
-img, .poster { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 7px; }
-.poster {
-  display: grid;
+.cinema-toolbar {
+  display: flex;
+  justify-content: space-between;
   align-items: end;
-  padding: .8rem;
-  background: radial-gradient(ellipse at 70% 20%, #5d8a96, transparent 55%), linear-gradient(140deg, #102637, #284553);
-  font: 600 1.65rem / 1.1 'Playfair Display', Georgia, serif;
+  flex-wrap: wrap;
+  gap: 1.25rem 2rem;
+  margin-bottom: 1.75rem;
 }
-.film:nth-child(even) .poster { background: radial-gradient(ellipse at 65% 25%, #c77b58, transparent 56%), linear-gradient(140deg, #282940, #312233); }
+
+.cinema-toolbar .page-intro { margin: 0; }
+.cinema-toolbar h1 { margin: 0; }
+
+.film-filter {
+  display: grid;
+  gap: .45rem;
+  width: min(100%, 22rem);
+  color: var(--ife-muted);
+  font-size: .85rem;
+}
+
+.film-collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 1.3rem;
+}
+
+.film {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ife-line);
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: var(--ife-surface);
+}
+
+.film-art {
+  display: grid;
+  aspect-ratio: 2 / 1;
+  border-bottom: 1px solid var(--ife-line);
+  overflow: hidden;
+}
+
+.film-art img, .film-placeholder {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.film-art img { object-fit: cover; }
+
+.film-placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--ife-accent);
+  background: radial-gradient(ellipse at 70% 15%, #885861, transparent 70%), var(--ife-raised);
+}
+
+.film-placeholder ife-icon { --ife-icon-size: 4rem; }
+
+.film-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: .7rem;
+  padding: clamp(1.05rem, 3vw, 1.6rem);
+}
+
+.film-details h2 {
+  margin: 0;
+  color: var(--ife-text);
+  font: 600 clamp(1.65rem, 4vw, 2.45rem) / 1.1 'Playfair Display', Georgia, serif;
+}
+
+.film-details p {
+  margin: 0;
+  color: var(--ife-muted);
+  line-height: 1.55;
+}
+
+.film-meta {
+  color: var(--ife-accent);
+  font: 400 .75rem 'DM Mono', monospace;
+}
+
+.film-meta span { margin-inline: .2rem; }
+
+.film-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem 1rem;
+  align-items: center;
+  margin-top: auto;
+  padding-top: .55rem;
+}
+
+.film-action .primary { flex-shrink: 0; gap: .55rem; }
+.film-action .film-credit { font-size: .78rem; }
+.image-credit { display: block; color: var(--ife-muted); text-underline-offset: .15em; }
+
+.empty {
+  padding: 2rem;
+  margin: 0;
+  border: 1px dashed var(--ife-line);
+  border-radius: 1rem;
+  color: var(--ife-muted);
+}

@@ -1,0 +1,14 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--ife-text, #fff7ec);
+  white-space: nowrap;
+  font-family: var(--ife-font, system-ui);
+  font-size: var(--ife-brand-size, 1.38rem);
+  font-weight: 800;
+  letter-spacing: -.08em;
+  line-height: 1;
+}
+svg { flex: 0 0 auto; width: 1.7em; color: var(--ife-accent, #ffb96a); }
+span span { color: var(--ife-accent, #ffb96a); letter-spacing: -.055em; }

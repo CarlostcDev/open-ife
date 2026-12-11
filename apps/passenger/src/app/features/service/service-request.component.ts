@@ -3,13 +3,15 @@ import { FormsModule } from '@angular/forms';
 import { AssistanceRequest } from '../../../../../../packages/contracts/src/index';
 import { OpenIfeApi } from '../../../../../../packages/ui/src/api';
 import { Dialog } from '../../../../../../packages/ui/src/dialog';
+import { IfeIcon } from '../../../../../../packages/ui/src/icon';
 import { Preferences } from '../../core/services/preferences';
 import { RequestOutbox } from './request-outbox';
 
 @Component({
   selector: 'ife-service-request',
-  imports: [Dialog, FormsModule],
+  imports: [Dialog, FormsModule, IfeIcon],
   templateUrl: './service-request.component.html',
+  styleUrl: './service-request.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ServiceRequestComponent {

@@ -1,14 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ConsoleHeader } from '../../../../packages/ui/src/console-header';
 import { OperationsBoard } from '../../../../packages/ui/src/operations-board';
-import { OpenIfeApi } from '../../../../packages/ui/src/api';
 
 @Component({
   selector: 'ife-crew-console',
-  imports: [OperationsBoard],
+  imports: [ConsoleHeader, OperationsBoard],
   templateUrl: './crew-console.component.html',
   styleUrl: './crew-console.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CrewConsoleComponent {
-  protected readonly api = inject(OpenIfeApi);
-}
+export class CrewConsoleComponent {}

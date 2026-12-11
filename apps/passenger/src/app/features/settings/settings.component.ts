@@ -9,6 +9,7 @@ import { RequestOutbox } from '../service/request-outbox';
   selector: 'ife-settings',
   imports: [FormsModule, Dialog],
   templateUrl: './settings.component.html',
+  styleUrl: './settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsComponent {

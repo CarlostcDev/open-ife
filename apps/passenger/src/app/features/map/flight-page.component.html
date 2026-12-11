@@ -1,36 +1,72 @@
-<section class="content-page map-page">
-  <header class="page-intro compact">
-    <h1>{{ prefs.text('Tu vuelo', 'Your flight') }}</h1>
-    @if (data.flight(); as current) {
-      <p>{{ current.flight.origin }} → {{ current.flight.destination }}</p>
-      @switch (current.telemetrySource) {
-        @case ('demo') { <p>{{ prefs.text('Telemetría simulada · Demostración local', 'Simulated telemetry · Local demo') }}</p> }
-        @case ('live') { <p>{{ prefs.text('Telemetría del proveedor', 'Provider telemetry') }} · {{ current.flight.updatedAt ? (current.flight.updatedAt | slice:11:19) : '—' }} UTC</p> }
-        @default {
-          @if (current.flight.updatedAt; as updated) {
-            <p>{{ prefs.text('Última posición conocida', 'Last known position') }} · {{ updated | slice:11:19 }} UTC</p>
-          } @else {
-            <p>{{ prefs.text('Telemetría no disponible', 'Telemetry unavailable') }}</p>
-          }
-        }
+<section class="content-page flight-page">
+  <header class="flight-page-heading">
+    <div>
+      <h1>{{ prefs.text('Tu vuelo', 'Your flight') }}</h1>
+      @if (data.flight(); as current) {
+        <p>{{ current.flight.origin }} <span aria-hidden="true">→</span> {{ current.flight.destination }}</p>
       }
-    }
-    @if (api.demo()) { <button class="ghost" (click)="advance()">{{ prefs.text('Avanzar simulador', 'Advance simulation') }}</button> }
-    @if (notice()) { <p role="alert">{{ notice() }}</p> }
-  </header>
-  <ife-flight-map />
-  @if (data.flight(); as data) {
-    <div class="telemetry-grid">
-      <article><span>{{ prefs.text('ALTITUD', 'ALTITUDE') }}</span><strong>{{ data.flight.altitude === null ? '—' : (data.flight.altitude | number:'1.0-0') + ' m' }}</strong></article>
-      <article><span>{{ prefs.text('VELOCIDAD', 'SPEED') }}</span><strong>{{ data.flight.speed === null ? '—' : (data.flight.speed | number:'1.0-0') + ' km/h' }}</strong></article>
-      <article><span>{{ prefs.text('TEMPERATURA EXTERIOR', 'OUTSIDE TEMPERATURE') }}</span><strong>{{ data.flight.outsideTemperature === null ? '—' : data.flight.outsideTemperature + ' °C' }}</strong></article>
-      <article><span>{{ prefs.text('POSICIÓN', 'POSITION') }}</span><strong>{{ data.flight.coordinates ? (data.flight.coordinates[1] | number:'1.2-2') + '°, ' + (data.flight.coordinates[0] | number:'1.2-2') + '°' : '—' }}</strong></article>
     </div>
-    <section class="destination">
-      <h2>{{ data.destination.name }}</h2>
-      <p>{{ data.destination.summary }}</p>
-      <p>{{ prefs.text('Zona horaria', 'Time zone') }} · {{ data.destination.timeZone }}</p>
-      <ul>@for (place of data.destination.highlights; track place.name) { <li><strong>{{ place.name }}</strong> · {{ place.description }}</li> }</ul>
+    @if (api.demo()) {
+      <button class="ghost simulator-button" type="button" (click)="advance()">{{ prefs.text('Avanzar simulador', 'Advance simulation') }}</button>
+    }
+  </header>
+  @if (notice()) { <p class="flight-notice" role="alert">{{ notice() }}</p> }
+  <div class="flight-layout">
+    <ife-flight-map />
+    @if (data.flight(); as current) {
+      <aside class="telemetry-panel" [attr.aria-label]="prefs.text('Datos de vuelo', 'Flight data')">
+        <header class="telemetry-header">
+          <h2>{{ prefs.text('Datos de vuelo', 'Flight data') }}</h2>
+          <p class="telemetry-source" [class.live]="current.telemetrySource === 'live'">
+            <i aria-hidden="true"></i>
+            @switch (current.telemetrySource) {
+              @case ('demo') { {{ prefs.text('Telemetría simulada', 'Simulated telemetry') }} }
+              @case ('live') { {{ prefs.text('Telemetría del proveedor', 'Provider telemetry') }} · {{ current.flight.updatedAt ? (current.flight.updatedAt | slice:11:19) : '—' }} UTC }
+              @default {
+                @if (current.flight.updatedAt; as updated) {
+                  {{ prefs.text('Última posición conocida', 'Last known position') }} · {{ updated | slice:11:19 }} UTC
+                } @else {
+                  {{ prefs.text('Telemetría no disponible', 'Telemetry unavailable') }}
+                }
+              }
+            }
+          </p>
+        </header>
+        <div class="telemetry-grid">
+          <article>
+            <span>{{ prefs.text('ALTITUD', 'ALTITUDE') }}</span>
+            <strong>{{ current.flight.altitude === null ? '—' : numbers().integer.format(current.flight.altitude) + ' m' }}</strong>
+          </article>
+          <article>
+            <span>{{ prefs.text('VELOCIDAD', 'SPEED') }}</span>
+            <strong>{{ current.flight.speed === null ? '—' : numbers().integer.format(current.flight.speed) + ' km/h' }}</strong>
+          </article>
+          <article>
+            <span>{{ prefs.text('TEMPERATURA EXTERIOR', 'OUTSIDE TEMPERATURE') }}</span>
+            <strong>{{ current.flight.outsideTemperature === null ? '—' : current.flight.outsideTemperature + ' °C' }}</strong>
+          </article>
+          <article>
+            <span>{{ prefs.text('POSICIÓN', 'POSITION') }}</span>
+            <strong>{{ current.flight.coordinates ? position(current.flight.coordinates) : '—' }}</strong>
+          </article>
+        </div>
+      </aside>
+    }
+  </div>
+  @if (data.flight(); as current) {
+    <section class="destination-summary">
+      <header>
+        <h2>{{ prefs.text('Destino', 'Destination') }} <span>{{ current.destination.name }}</span></h2>
+        <p>{{ current.destination.summary }}</p>
+        <p class="destination-zone">{{ prefs.text('Zona horaria', 'Time zone') }} · {{ current.destination.timeZone }}</p>
+      </header>
+      @if (current.destination.highlights.length) {
+        <ul class="destination-places">
+          @for (place of current.destination.highlights; track place.name) {
+            <li><strong>{{ place.name }}</strong><p>{{ place.description }}</p></li>
+          }
+        </ul>
+      }
     </section>
   }
 </section>

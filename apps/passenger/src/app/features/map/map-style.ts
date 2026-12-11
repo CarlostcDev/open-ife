@@ -1,52 +1,105 @@
-import type { Feature, FeatureCollection, Geometry } from 'geojson';
+import type { Feature, FeatureCollection, Geometry, MultiLineString } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
 import type { FlightResponse } from '../../../../../../packages/contracts/src/index';
 import world from 'world-atlas/countries-110m.json';
 
+type Point = [number, number];
+type Flight = FlightResponse['flight'];
+
 const topology = world as unknown as Topology<{ countries: GeometryCollection }>;
 const land = feature(topology, topology.objects.countries);
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] };
-
-export const worldStyle: StyleSpecification = {
-  version: 8,
-  sources: {
-    land: { type: 'geojson', data: land, attribution: 'Natural Earth' },
-    flight: { type: 'geojson', data: empty },
-  },
-  layers: [
-    { id: 'ocean', type: 'background', paint: { 'background-color': '#0a2537' } },
-    { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#254857' } },
-    { id: 'borders', type: 'line', source: 'land', paint: { 'line-color': '#446573', 'line-width': 0.6 } },
-    { id: 'route', type: 'line', source: 'flight', filter: ['==', ['get', 'kind'], 'route'], paint: { 'line-color': '#92e7e5', 'line-width': 2, 'line-dasharray': [2, 1] } },
-    { id: 'airports', type: 'circle', source: 'flight', filter: ['==', ['get', 'kind'], 'airport'], paint: { 'circle-radius': 5, 'circle-color': '#0a2537', 'circle-stroke-width': 2, 'circle-stroke-color': '#c5f3f5' } },
-    { id: 'aircraft', type: 'circle', source: 'flight', filter: ['==', ['get', 'kind'], 'aircraft'], paint: { 'circle-radius': 7, 'circle-color': '#c3ffea', 'circle-stroke-width': 3, 'circle-stroke-color': '#0c554d' } },
-    { id: 'heading', type: 'line', source: 'flight', filter: ['==', ['get', 'kind'], 'heading'], paint: { 'line-color': '#c3ffea', 'line-width': 2 } },
+const radians = Math.PI / 180;
+const graticule: MultiLineString = {
+  type: 'MultiLineString',
+  coordinates: [
+    ...Array.from({ length: 12 }, (_, line) =>
+      Array.from({ length: 33 }, (_, point) => [-180 + 30 * line, -80 + 5 * point]),
+    ),
+    ...Array.from({ length: 11 }, (_, line) =>
+      Array.from({ length: 73 }, (_, point) => [-180 + 5 * point, -75 + 15 * line]),
+    ),
   ],
 };
 
-export function routeFeatures(flight: FlightResponse['flight'], heading?: number): FeatureCollection {
-  const { originCoordinates, destinationCoordinates, coordinates } = flight;
-  const line = arc(originCoordinates, destinationCoordinates);
-  const items: Feature[] = [
-    make({ type: 'MultiLineString', coordinates: splitArc(line) }, 'route'),
-    make({ type: 'Point', coordinates: originCoordinates }, 'airport'),
-    make({ type: 'Point', coordinates: destinationCoordinates }, 'airport'),
+export const worldStyle: StyleSpecification = {
+  version: 8,
+  sky: {
+    'sky-color': '#151727',
+    'horizon-color': '#788ba6',
+    'fog-color': '#667e98',
+    'sky-horizon-blend': 0.55,
+    'horizon-fog-blend': 0.75,
+    'fog-ground-blend': 0.68,
+    'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.86, 4, 0],
+  },
+  sources: {
+    land: { type: 'geojson', data: land },
+    grid: { type: 'geojson', data: graticule },
+    flight: { type: 'geojson', data: empty },
+  },
+  layers: [
+    { id: 'ocean', type: 'background', paint: { 'background-color': '#15263a' } },
+    { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#555956' } },
+    {
+      id: 'borders', type: 'line', source: 'land',
+      paint: { 'line-color': '#fff7ec', 'line-width': 0.65, 'line-opacity': 0.23 },
+    },
+    {
+      id: 'grid', type: 'line', source: 'grid',
+      paint: { 'line-color': '#afb9c5', 'line-width': 0.8, 'line-opacity': 0.15 },
+    },
+    {
+      id: 'route-shadow', type: 'line', source: 'flight', filter: ['==', ['get', 'kind'], 'route'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#14121b', 'line-width': 6, 'line-opacity': 0.75 },
+    },
+    {
+      id: 'route', type: 'line', source: 'flight', filter: ['==', ['get', 'kind'], 'route'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#ffbd79', 'line-width': 2.8 },
+    },
+    {
+      id: 'airports', type: 'circle', source: 'flight', filter: ['==', ['get', 'kind'], 'airport'],
+      paint: {
+        'circle-radius': 5.5, 'circle-color': '#ffbd79',
+        'circle-stroke-width': 2.5, 'circle-stroke-color': '#160f15',
+      },
+    },
+  ],
+};
+
+export function routeFeatures(flight: Flight): FeatureCollection {
+  const { originCoordinates, destinationCoordinates } = flight;
+  return {
+    type: 'FeatureCollection',
+    features: [
+      make({ type: 'MultiLineString', coordinates: splitArc(arc(originCoordinates, destinationCoordinates)) }, 'route'),
+      make({ type: 'Point', coordinates: originCoordinates }, 'airport'),
+      make({ type: 'Point', coordinates: destinationCoordinates }, 'airport'),
+    ],
+  };
+}
+
+export function routeBounds(flight: Flight): [Point, Point] {
+  const points = arc(flight.originCoordinates, flight.destinationCoordinates);
+  const reference = flight.originCoordinates[0];
+  if (flight.coordinates) points.push(flight.coordinates);
+  const longitudes = points.map(([longitude]) => longitude + 360 * Math.round((reference - longitude) / 360));
+  const latitudes = points.map(([, latitude]) => latitude);
+  const mercatorLatitude = (latitude: number) => Math.max(-85, Math.min(85, latitude));
+  return [
+    [Math.min(...longitudes), mercatorLatitude(Math.min(...latitudes))],
+    [Math.max(...longitudes), mercatorLatitude(Math.max(...latitudes))],
   ];
-  if (coordinates) {
-    items.push(make({ type: 'Point', coordinates }, 'aircraft'));
-    if (heading !== undefined) items.push(make({ type: 'LineString', coordinates: [coordinates, offset(coordinates, heading)] }, 'heading'));
-  }
-  return { type: 'FeatureCollection', features: items };
 }
 
 function make(geometry: Geometry, kind: string): Feature {
   return { type: 'Feature', geometry, properties: { kind } };
 }
 
-type Point = [number, number];
-const radians = Math.PI / 180;
 function arc(a: Point, b: Point): Point[] {
   const unit = ([longitude, latitude]: Point) => [
     Math.cos(latitude * radians) * Math.cos(longitude * radians),
@@ -72,7 +125,8 @@ function splitArc(points: Point[]): Point[][] {
     if (previous && Math.abs(previous[0] - point[0]) > 180) {
       const boundary = previous[0] > 0 ? 180 : -180;
       const shifted = point[0] + 2 * boundary;
-      const ratio = (boundary - previous[0]) / (shifted - previous[0]);
+      const span = shifted - previous[0];
+      const ratio = span === 0 ? 0 : (boundary - previous[0]) / span;
       const latitude = previous[1] + ratio * (point[1] - previous[1]);
       segments.push([...segment, [boundary, latitude]]);
       segment = [[-boundary, latitude]];
@@ -81,12 +135,4 @@ function splitArc(points: Point[]): Point[][] {
   }
   if (segment.length >= 2) segments.push(segment);
   return segments;
-}
-
-function offset([longitude, latitude]: Point, heading: number): Point {
-  const distance = 0.035;
-  const lat = latitude * radians, angle = heading * radians;
-  const endLat = Math.asin(Math.sin(lat) * Math.cos(distance) + Math.cos(lat) * Math.sin(distance) * Math.cos(angle));
-  const delta = Math.atan2(Math.sin(angle) * Math.sin(distance) * Math.cos(lat), Math.cos(distance) - Math.sin(lat) * Math.sin(endLat));
-  return [(longitude + delta / radians + 540) % 360 - 180, endLat / radians];
 }

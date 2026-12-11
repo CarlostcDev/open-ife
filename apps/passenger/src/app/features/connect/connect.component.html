@@ -1,7 +1,6 @@
-<section class="connect" aria-labelledby="connect-title">
-  <header>
-    <div>
-      <p class="eyebrow">{{ text('COMUNICACIÓN A BORDO', 'ONBOARD COMMUNICATION') }}</p>
+<section class="content-page connect" aria-labelledby="connect-title">
+  <header class="connect-heading">
+    <div class="page-intro">
       <h1 id="connect-title">{{ text('Conectar', 'Connect') }}</h1>
     </div>
     <p class="status" role="status" [class.ready]="conversation.signalingStatus() === 'ready'">
@@ -22,7 +21,7 @@
           <h2>{{ text('Asiento', 'Seat') }} {{ active.seat }}</h2>
         </div>
         @if (active.phase === 'negotiating' || active.phase === 'connected') {
-          <button type="button" class="secondary" (click)="leave()">{{ text('Finalizar', 'End conversation') }}</button>
+          <button type="button" class="ghost" (click)="leave()">{{ text('Finalizar', 'End conversation') }}</button>
         }
       </div>
 
@@ -33,13 +32,13 @@
             <p>{{ text('Al aceptar se solicitará acceso al micrófono y, para vídeo, a la cámara.', 'Accepting will request access to the microphone and the camera for video.') }}</p>
           }
           <div class="actions">
-            <button type="button" (click)="conversation.accept()">{{ text('Aceptar', 'Accept') }}</button>
-            <button class="secondary" type="button" (click)="conversation.decline()">{{ text('Rechazar', 'Decline') }}</button>
+            <button class="primary" type="button" (click)="conversation.accept()">{{ text('Aceptar', 'Accept') }}</button>
+            <button class="ghost" type="button" (click)="conversation.decline()">{{ text('Rechazar', 'Decline') }}</button>
           </div>
         }
         @case ('outgoing') {
           <p role="status">{{ text('Esperando que el otro asiento acepte…', 'Waiting for the other seat to accept…') }}</p>
-          <button class="secondary" type="button" (click)="leave()">{{ text('Cancelar invitación', 'Cancel invitation') }}</button>
+          <button class="ghost" type="button" (click)="leave()">{{ text('Cancelar invitación', 'Cancel invitation') }}</button>
         }
         @case ('negotiating') {
           <p role="status">{{ text('Estableciendo comunicación directa…', 'Establishing a direct connection…') }}</p>
@@ -76,7 +75,7 @@
           ></audio>
         }
         @if (active.kind !== 'chat' && conversation.localMedia()) {
-          <button type="button" class="secondary" (click)="conversation.toggleMute()" [attr.aria-pressed]="conversation.muted()">
+          <button type="button" class="ghost" (click)="conversation.toggleMute()" [attr.aria-pressed]="conversation.muted()">
             {{ conversation.muted() ? text('Activar micrófono', 'Unmute microphone') : text('Silenciar micrófono', 'Mute microphone') }}
           </button>
         }
@@ -97,29 +96,40 @@
           <label for="message">{{ text('Mensaje', 'Message') }}</label>
           <div class="message-entry">
             <input id="message" name="message" [(ngModel)]="draft" maxlength="500" autocomplete="off" />
-            <button type="submit" [disabled]="!conversation.canSend() || !draft.trim()">
-              {{ text('Enviar mensaje', 'Send message') }}
+            <button class="primary" type="submit" [disabled]="!conversation.canSend() || !draft.trim()">
+              <ife-icon name="send" /> {{ text('Enviar mensaje', 'Send message') }}
             </button>
           </div>
         </form>
       }
     </div>
   } @else {
-    <div class="card">
-      <p>{{ text('Invita a otro pasajero usando su asiento.', 'Invite another passenger using their seat number.') }}</p>
-      @if (conversation.ownSeat(); as own) {
-        <p>{{ text('Tu asiento', 'Your seat') }} <strong>{{ own }}</strong></p>
-      }
+    <div class="card invitation">
+      <div class="invite-intro">
+        <div class="connect-symbol" aria-hidden="true"><ife-icon name="chat" /></div>
+        <div>
+          <h2>{{ text('Invita a otro pasajero', 'Invite another passenger') }}</h2>
+          @if (conversation.ownSeat(); as own) {
+            <p class="own-seat">{{ text('Tu asiento', 'Your seat') }} <strong>{{ own }}</strong></p>
+          }
+        </div>
+      </div>
       @if (conversation.signalingStatus() === 'replaced') {
-        <button type="button" class="secondary" (click)="conversation.reconnect()">{{ text('Volver a conectar', 'Reconnect') }}</button>
+        <button type="button" class="ghost" (click)="conversation.reconnect()">{{ text('Volver a conectar', 'Reconnect') }}</button>
       }
       <form class="invite-form" (ngSubmit)="invite('chat')">
         <label for="recipient">{{ text('Asiento de destino', 'Recipient seat') }}</label>
         <input id="recipient" name="recipient" maxlength="3" placeholder="14B" [(ngModel)]="recipient" autocomplete="off" />
         <div class="actions">
-          <button type="submit" [disabled]="conversation.signalingStatus() !== 'ready'">{{ text('Invitar al chat', 'Invite to chat') }}</button>
-          <button type="button" class="secondary" [disabled]="conversation.signalingStatus() !== 'ready'" (click)="invite('audio')">{{ kind('audio') }}</button>
-          <button type="button" class="secondary" [disabled]="conversation.signalingStatus() !== 'ready'" (click)="invite('video')">{{ kind('video') }}</button>
+          <button class="primary" type="submit" [disabled]="conversation.signalingStatus() !== 'ready'">
+            <ife-icon name="chat" /> {{ text('Invitar al chat', 'Invite to chat') }}
+          </button>
+          <button class="ghost" type="button" [disabled]="conversation.signalingStatus() !== 'ready'" (click)="invite('audio')">
+            <ife-icon name="phone" /> {{ kind('audio') }}
+          </button>
+          <button class="ghost" type="button" [disabled]="conversation.signalingStatus() !== 'ready'" (click)="invite('video')">
+            <ife-icon name="video" /> {{ kind('video') }}
+          </button>
         </div>
       </form>
     </div>

@@ -4,7 +4,17 @@
     {
       "name": "application",
       "installMode": "prefetch",
-      "resources": { "files": ["/index.html", "/*.css", "/*.js", "/manifest.webmanifest", "/openife-*.png", "/media/*.woff2", "/maplibre/*.mjs"] }
+      "resources": {
+        "files": [
+          "/index.html", "/*.css", "/*.js", "/manifest.webmanifest", "/openife-*.png",
+          "/media/*.woff2", "/maplibre/*.mjs", "/experience/*.jpg", "/cartography/*.jpg"
+        ]
+      }
+    },
+    {
+      "name": "cinema-artwork",
+      "installMode": "lazy",
+      "resources": { "files": ["/cinema/*.jpg"] }
     }
   ],
   "navigationUrls": ["/**", "!/**/*.*", "!/api/**", "!/realtime", "!/crew", "!/crew/**", "!/admin", "!/admin/**"]

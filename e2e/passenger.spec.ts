@@ -4,7 +4,7 @@ test('registra pedidos y asistencia y completa el servicio desde tripulación', 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /el cielo es/i })).toBeVisible();
   await expect(page.getByText('Hola, Ana.', { exact: false })).toBeVisible();
-  await page.getByRole('link', { name: 'Carta' }).click();
+  await page.getByRole('navigation', { name: 'Cabina' }).getByRole('link', { name: 'Carta', exact: true }).click();
   await page.getByRole('button', { name: 'Añadir Bowl mediterráneo' }).click();
   await page.getByRole('button', { name: 'Pedido 1' }).click();
   await page.getByRole('button', { name: 'Enviar pedido' }).click();
@@ -65,6 +65,7 @@ test('publica un producto desde administración y lo muestra a pasajeros', async
 
 test('carga MapLibre, alterna el globo, avanza la telemetría y consulta Aether en inglés', async ({ page }) => {
   await page.goto('/flight');
+  await expect(page.getByText('NASA Earth Observatory · Natural Earth', { exact: true })).toBeVisible({ timeout: 18000 });
   await expect(page.getByRole('button', { name: 'Globo 3D' })).toBeVisible({ timeout: 18000 });
   await page.getByRole('button', { name: 'Globo 3D' }).click();
   await expect(page.getByRole('button', { name: 'Plano 2D' })).toBeVisible();

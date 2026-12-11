@@ -1,14 +1,24 @@
 dialog {
-  width: min(650px, 94vw);
+  width: min(42rem, calc(100% - 2rem));
   max-height: 90dvh;
   overflow: auto;
-  border: 1px solid #5491a0;
-  border-radius: 14px;
-  background: #0c2638;
-  color: #eefaff;
+  border: 1px solid var(--ife-control-border);
+  border-radius: var(--ife-radius);
+  background: var(--ife-surface);
+  color: var(--ife-text);
   padding: clamp(1rem, 3vw, 2rem);
 }
-dialog::backdrop { background: #010a14d9; }
+dialog::backdrop { background: #100d18d6; }
 header { display: flex; justify-content: space-between; align-items: start; gap: .75rem; }
-h2 { margin: 0 0 1rem; }
-button { min-width: 44px; min-height: 44px; border-radius: 6px; border: 1px solid #5491a0; color: inherit; background: transparent; font-size: 1.2rem; }
+h2 { margin: 0 0 1rem; font-size: 1.65rem; line-height: 1.2; letter-spacing: -.05em; }
+button {
+  display: grid;
+  place-items: center;
+  min-width: var(--ife-touch);
+  min-height: var(--ife-touch);
+  border-radius: .65rem;
+  border: 1px solid var(--ife-control-border);
+  color: inherit;
+  background: var(--ife-raised);
+}
+button:hover { border-color: var(--ife-accent); }

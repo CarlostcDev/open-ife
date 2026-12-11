@@ -1,49 +1,100 @@
-<section class="operations">
-  <header>
-    <h2>Actividad de cabina</h2>
+<section class="operations" aria-labelledby="operations-title">
+  <header class="operations-toolbar">
     <div>
-      <button (click)="showClosed.set(!showClosed())" [attr.aria-pressed]="showClosed()">Historial</button>
-      <button (click)="refresh()">Actualizar</button>
+      <h2 id="operations-title">Actividad de cabina</h2>
+      @if (!loading() && !error()) {
+        <p class="operations-sync">Actualización automática</p>
+      }
+    </div>
+    <div class="operations-actions">
+      <button type="button" class="console-button" (click)="showClosed.set(!showClosed())" [attr.aria-pressed]="showClosed()">
+        <ife-icon name="history" /> Historial
+      </button>
+      <button type="button" class="console-button" (click)="refresh()">
+        <ife-icon name="refresh" /> Actualizar
+      </button>
     </div>
   </header>
-  @if (loading()) { <p role="status">Cargando actividad…</p> }
-  @if (error()) { <p role="alert">{{ error() }}</p> }
+  @if (loading()) { <p class="console-message" role="status">Cargando actividad…</p> }
+  @if (error()) { <p class="console-message" role="alert">{{ error() }}</p> }
   <div class="columns">
-    <section>
-      <h3>Pedidos</h3>
-      @for (order of rows().orders; track order.id) {
-        @if (showClosed() || order.status === 'pending' || order.status === 'accepted') {
-          <article>
-            <header><strong>{{ order.seat }}</strong><span>{{ orderLabels[order.status] }}</span></header>
-            <ul>@for (line of order.lines; track line.productId) { <li>{{ line.quantity }} × {{ line.name }}</li> }</ul>
-            <p>{{ order.createdAt | date:'shortTime' }} · {{ order.total | currency:'EUR' }}</p>
+    <section class="queue" aria-labelledby="orders-title">
+      <header class="queue-heading">
+        <span class="console-glyph"><ife-icon name="utensils" /></span>
+        <div>
+          <h3 id="orders-title">Pedidos</h3>
+          <p>{{ activeOrders().length }} en curso</p>
+        </div>
+      </header>
+      <div class="queue-content">
+        @for (order of visibleOrders(); track order.id) {
+          <article class="ticket">
+            <header class="ticket-heading">
+              <div class="seat"><span>Asiento</span><strong>{{ order.seat }}</strong></div>
+              <span class="ticket-status" [attr.data-status]="order.status">{{ orderLabels[order.status] }}</span>
+            </header>
+            <ul class="ticket-lines">
+              @for (line of order.lines; track line.productId) { <li><span>{{ line.quantity }}×</span> {{ line.name }}</li> }
+            </ul>
+            <div class="ticket-meta">
+              <time [attr.datetime]="order.createdAt">{{ order.createdAt | date:'HH:mm' }}</time>
+              <strong>{{ order.total | currency:'EUR' }}</strong>
+            </div>
             @if (writable() && order.status === 'pending') {
-              <button [disabled]="busy()" (click)="update('orders', order.id, 'accepted')">Aceptar pedido</button>
-              <button [disabled]="busy()" (click)="update('orders', order.id, 'cancelled')">Cancelar pedido</button>
+              <div class="ticket-actions">
+                <button type="button" class="console-button console-button--primary" [disabled]="busy()" (click)="update('orders', order.id, 'accepted')">Aceptar pedido</button>
+                <button type="button" class="console-button" [disabled]="busy()" (click)="update('orders', order.id, 'cancelled')">Cancelar pedido</button>
+              </div>
             }
             @if (writable() && order.status === 'accepted') {
-              <button [disabled]="busy()" (click)="update('orders', order.id, 'fulfilled')">Entregar pedido</button>
+              <div class="ticket-actions">
+                <button type="button" class="console-button console-button--primary" [disabled]="busy()" (click)="update('orders', order.id, 'fulfilled')">Entregar pedido</button>
+              </div>
             }
           </article>
+        } @empty {
+          @if (!loading()) {
+            <div class="empty-state"><ife-icon name="utensils" /><p>{{ showClosed() ? 'No hay pedidos registrados.' : 'No hay pedidos pendientes.' }}</p></div>
+          }
         }
-      } @empty { @if (!loading()) { <p>No hay pedidos.</p> } }
+      </div>
     </section>
-    <section>
-      <h3>Asistencia</h3>
-      @for (request of rows().assistance; track request.id) {
-        @if (showClosed() || request.status !== 'resolved') {
-          <article>
-            <header><strong>{{ request.seat }}</strong><span>{{ assistanceLabels[request.status] }}</span></header>
-            <p>{{ categories[request.category] }} · {{ request.createdAt | date:'shortTime' }}</p>
+    <section class="queue" aria-labelledby="assistance-title">
+      <header class="queue-heading">
+        <span class="console-glyph"><ife-icon name="bell" /></span>
+        <div>
+          <h3 id="assistance-title">Asistencia</h3>
+          <p>{{ activeAssistance().length }} en curso</p>
+        </div>
+      </header>
+      <div class="queue-content">
+        @for (request of visibleAssistance(); track request.id) {
+          <article class="ticket">
+            <header class="ticket-heading">
+              <div class="seat"><span>Asiento</span><strong>{{ request.seat }}</strong></div>
+              <span class="ticket-status" [attr.data-status]="request.status">{{ assistanceLabels[request.status] }}</span>
+            </header>
+            <div class="ticket-meta">
+              <span class="ticket-category" [attr.data-category]="request.category">{{ categories[request.category] }}</span>
+              <time [attr.datetime]="request.createdAt">{{ request.createdAt | date:'HH:mm' }}</time>
+            </div>
             @if (writable() && request.status === 'open') {
-              <button [disabled]="busy()" (click)="update('assistance', request.id, 'acknowledged')">Atender solicitud</button>
+              <div class="ticket-actions">
+                <button type="button" class="console-button console-button--primary" [disabled]="busy()" (click)="update('assistance', request.id, 'acknowledged')">Atender solicitud</button>
+              </div>
             }
             @if (writable() && request.status === 'acknowledged') {
-              <button [disabled]="busy()" (click)="update('assistance', request.id, 'resolved')">Resolver solicitud</button>
+              <div class="ticket-actions">
+                <button type="button" class="console-button console-button--primary" [disabled]="busy()" (click)="update('assistance', request.id, 'resolved')">Resolver solicitud</button>
+              </div>
             }
           </article>
+        } @empty {
+          @if (!loading()) {
+            <div class="empty-state"><ife-icon name="bell" /><p>{{ showClosed() ? 'No hay solicitudes registradas.' : 'No hay solicitudes pendientes.' }}</p></div>
+          }
         }
-      } @empty { @if (!loading()) { <p>No hay solicitudes.</p> } }
+      </div>
     </section>
   </div>
 </section>

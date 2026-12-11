@@ -2,13 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { CatalogItem } from '../../../../../../packages/contracts/src/index';
 import { Dialog } from '../../../../../../packages/ui/src/dialog';
 import { OpenIfeApi } from '../../../../../../packages/ui/src/api';
+import { IfeIcon } from '../../../../../../packages/ui/src/icon';
 import { CabinData } from '../../core/services/cabin-data';
 import { Preferences } from '../../core/services/preferences';
 import { FilmPlayer } from './film-player';
+import { openFilmArtwork } from './open-film-artwork';
 
 @Component({
   selector: 'ife-cinema',
-  imports: [Dialog, FilmPlayer],
+  imports: [Dialog, FilmPlayer, IfeIcon],
   templateUrl: './cinema.component.html',
   styleUrl: './cinema.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,5 +28,10 @@ export class CinemaComponent {
 
   protected position(film: CatalogItem): number {
     return Number(localStorage.getItem('openife.watch:' + this.api.identity()?.subject + ':' + film.id) ?? 0);
+  }
+
+  protected localArtwork(film: CatalogItem) {
+    const artwork = openFilmArtwork[film.id];
+    return !film.posterUrl && artwork?.title === film.title ? artwork : undefined;
   }
 }

@@ -1,17 +1,27 @@
 .session-box {
-  width: min(480px, 92vw);
-  margin: 15vh auto;
-  padding: 2rem;
-  border: 1px solid #34566a;
-  border-radius: 16px;
-  background: #0b2638;
-  color: #e9faff;
+  width: min(29rem, calc(100% - 2rem));
+  margin: 17dvh auto 2rem;
+  padding: clamp(1.35rem, 5vw, 2.5rem);
+  border: 1px solid var(--ife-line);
+  border-radius: 1.15rem;
+  background:
+    radial-gradient(ellipse at top right, rgba(136, 94, 132, .19), transparent 70%),
+    var(--ife-surface);
 }
+h1 { margin: 0 0 1.3rem; --ife-brand-size: 2rem; }
+p { color: var(--ife-muted); line-height: 1.55; }
+[role='alert'] { color: var(--ife-danger); }
 button {
-  background: #b9f2f1;
-  color: #06202d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  background: var(--ife-accent);
+  color: var(--ife-ink);
   border: 0;
-  border-radius: 8px;
-  min-height: 44px;
-  padding: 0 1rem;
+  border-radius: .65rem;
+  min-height: var(--ife-touch);
+  padding: .5rem 1rem;
+  font-weight: 800;
 }
+button:hover { background: var(--ife-accent-soft); }

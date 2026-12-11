@@ -3,13 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { MenuItem, operationsResponseSchema } from '../../../../../../packages/contracts/src/index';
 import { OpenIfeApi } from '../../../../../../packages/ui/src/api';
 import { Dialog } from '../../../../../../packages/ui/src/dialog';
+import { IfeIcon } from '../../../../../../packages/ui/src/icon';
 import { CabinData } from '../../core/services/cabin-data';
 import { Preferences } from '../../core/services/preferences';
 import { RequestOutbox } from './request-outbox';
 
 @Component({
   selector: 'ife-menu',
-  imports: [CurrencyPipe, Dialog],
+  imports: [CurrencyPipe, Dialog, IfeIcon],
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -15,7 +15,7 @@ const routes = new Map([['crew', 'crew'], ['admin', 'administration']]);
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.css': 'text/css',
-  '.png': 'image/png', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 const runtime = JSON.stringify({ mode: 'demo', apiUrl: '/api', websocketUrl: '/realtime' });
 

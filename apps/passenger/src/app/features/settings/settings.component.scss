@@ -1,0 +1,16 @@
+.settings-fields { display: grid; gap: .3rem; }
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem 1rem;
+  min-height: 3.2rem;
+  padding: .4rem .1rem;
+  border-bottom: 1px solid var(--ife-line);
+}
+
+.setting-row span { display: inline-block; margin-inline-start: .25rem; color: var(--ife-accent); font: .8rem 'DM Mono', monospace; }
+.setting-row select { width: min(48%, 12rem); }
+.setting-row input[type='range'] { width: min(47%, 12rem); min-height: 44px; margin: 0; accent-color: var(--ife-accent); }
+.setting-row input[type='checkbox'] { width: 1.45rem; height: 1.45rem; margin: 0 .05rem; accent-color: var(--ife-accent); }
+.settings-fields > button { justify-self: start; margin-top: .65rem; }

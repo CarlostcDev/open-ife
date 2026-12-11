@@ -1,6 +1,11 @@
 <ife-dialog [title]="prefs.text('Asistencia a bordo', 'Cabin assistance')" (closed)="closed.emit()">
-  <p>{{ prefs.text('Asiento', 'Seat') }} {{ api.identity()?.seat }}</p>
-  <p>{{ prefs.text('Para asistencia inmediata, usa el pulsador físico.', 'For immediate assistance, use the physical call button.') }}</p>
+  <div class="assistance-note">
+    <ife-icon name="bell" />
+    <div>
+      <strong>{{ prefs.text('Asiento', 'Seat') }} {{ api.identity()?.seat }}</strong>
+      <p>{{ prefs.text('Para asistencia inmediata, usa el pulsador físico.', 'For immediate assistance, use the physical call button.') }}</p>
+    </div>
+  </div>
   @if (!complete()) {
     <form (ngSubmit)="request()">
       <label>
@@ -14,5 +19,5 @@
       <button class="primary" type="submit" [disabled]="busy()">{{ prefs.text('Solicitar asistencia', 'Request assistance') }}</button>
     </form>
   }
-  <p role="status">{{ notice() }}</p>
+  <p class="assistance-status" role="status">{{ notice() }}</p>
 </ife-dialog>

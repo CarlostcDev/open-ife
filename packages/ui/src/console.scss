@@ -1,12 +1,165 @@
-@import '@fontsource/manrope/latin-500.css';
+@use './foundation';
+
 :root {
-  font-family: Manrope, system-ui, sans-serif;
-  background: #071522;
-  color: #e9f6f7;
-  color-scheme: dark;
+  --console-bg: #181621;
+  --console-rail: #1d1b27;
+  --console-surface: #24212f;
+  --console-lifted: #2b2737;
+  --console-line: #484153;
+  --console-text: #fff7ec;
+  --console-muted: #c9c0d0;
+  --console-accent: #ffb96a;
+  --console-accent-ink: #2a1c16;
+  --console-success: #aed8b6;
+  --console-danger: #ffb1b8;
+  --console-mono: 'DM Mono', ui-monospace, monospace;
+  background: var(--console-bg);
+  color: var(--console-text);
 }
-* { box-sizing: border-box; }
-body { margin: 0; }
-button, input, select, textarea { font: inherit; }
-button { cursor: pointer; min-height: 44px; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #78d5dd; outline-offset: 3px; }
+
+.console-skip {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 20;
+  padding: .6rem 1rem;
+  border-radius: 8px;
+  background: var(--console-accent);
+  color: var(--console-accent-ink);
+  translate: 0 calc(-100% - 16px);
+}
+
+.console-skip:focus { translate: 0 0; }
+
+.console-chrome {
+  background: var(--console-rail);
+  border-bottom: 1px solid var(--console-line);
+}
+
+.console-chrome-inner {
+  width: min(100% - clamp(2rem, 8vw, 8rem), 1450px);
+  min-height: 74px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.console-chrome-brand, .console-chrome-tools {
+  display: flex;
+  align-items: center;
+  gap: clamp(.55rem, 1.8vw, 1.5rem);
+}
+
+.console-chrome-area {
+  border-inline-start: 1px solid var(--console-line);
+  padding-inline-start: clamp(.55rem, 2vw, 1.4rem);
+  color: var(--console-muted);
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.console-chrome-flight {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .38rem .7rem;
+  border-radius: 8px;
+  border: 1px solid var(--console-line);
+  color: var(--console-text);
+  font: .82rem/1.4 var(--console-mono);
+  white-space: nowrap;
+}
+
+.console-chrome-demo {
+  color: var(--console-accent);
+  font-size: .77rem;
+  font-weight: 700;
+}
+
+.console-page {
+  width: min(100% - clamp(2rem, 8vw, 8rem), 1450px);
+  margin-inline: auto;
+  padding: clamp(2rem, 4vw, 4rem) 0 3rem;
+}
+
+.console-page-heading { margin-block-end: 2rem; }
+
+.console-page-heading h1 {
+  margin: 0;
+  font-size: clamp(2.1rem, 5vw, 3.65rem);
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -.075em;
+}
+
+.console-page-heading p {
+  margin: .55rem 0 0;
+  color: var(--console-muted);
+}
+
+.console-button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .6rem .9rem;
+  border: 1px solid var(--console-line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--console-text);
+  font-size: .875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.console-button:hover:not(:disabled) { background: var(--console-lifted); }
+
+.console-button--primary {
+  border-color: var(--console-accent);
+  background: var(--console-accent);
+  color: var(--console-accent-ink);
+}
+
+.console-button--primary:hover:not(:disabled) { background: #ffca8d; }
+
+.console-button[aria-pressed='true'] {
+  border-color: var(--console-accent);
+  color: var(--console-accent);
+}
+
+.console-glyph {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 10px;
+  background: #ffb96a17;
+  color: var(--console-accent);
+}
+
+.console-message {
+  margin: 0 0 1rem;
+  border-inline-start: 3px solid var(--console-accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--console-lifted);
+  color: var(--console-text);
+  padding: .75rem 1rem;
+}
+
+.console-message[role='alert'] { border-inline-start-color: var(--console-danger); }
+
+@media (max-width: 620px) {
+  .console-chrome-inner {
+    flex-wrap: wrap;
+    padding-block: .8rem;
+  }
+}
+
+@media (max-width: 410px) {
+  .console-chrome-inner { gap: .7rem; }
+  .console-chrome-brand { flex-wrap: wrap; }
+}

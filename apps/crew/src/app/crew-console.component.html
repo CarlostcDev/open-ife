@@ -1,11 +1,7 @@
-<main>
-  <header>
-    <div><p>OPENIFE / TRIPULACIÓN</p><h1>Servicio de cabina</h1></div>
-    <div>
-      @if (api.demo()) { <p>Demostración local</p> }
-      <p>Vuelo {{ api.identity()?.flightId }}</p>
-      @if (!api.demo()) { <button (click)="api.signOut()">Cerrar sesión</button> }
-    </div>
+<ife-console-header area="Tripulación" [showFlight]="true" />
+<main class="console-page" id="console-content" tabindex="-1">
+  <header class="console-page-heading">
+    <h1>Servicio de cabina</h1>
   </header>
   <ife-operations [writable]="true" />
 </main>

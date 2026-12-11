@@ -1,23 +1,25 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, contentChild, inject, OnInit, signal, TemplateRef } from '@angular/core';
 import { ApiError, OpenIfeApi } from './api';
+import { Brand } from './brand';
+import { IfeIcon } from './icon';
 
 @Component({
   selector: 'ife-session',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, Brand, IfeIcon],
   template: `
     @if (api.identity()) {
       <ng-container [ngTemplateOutlet]="content() ?? null" />
     } @else {
-      <section class="session-box">
-        <h1>OpenIFE</h1>
+      <section class="session-box" aria-labelledby="access-heading">
+        <h1 id="access-heading"><ife-brand /></h1>
         @if (loading()) { <p role="status">Conectando…</p> }
         @if (error()) { <p role="alert">{{ error() }}</p> }
         @if (!loading()) {
           @if (api.demo()) {
-            <button type="button" (click)="connect()">Conectar a la demostración</button>
+            <button type="button" (click)="connect()">Conectar a la demostración <ife-icon name="arrow-right" /></button>
           } @else {
-            <button type="button" (click)="signIn()">Iniciar sesión / Sign in</button>
+            <button type="button" (click)="signIn()">Iniciar sesión / Sign in <ife-icon name="arrow-right" /></button>
           }
         }
       </section>

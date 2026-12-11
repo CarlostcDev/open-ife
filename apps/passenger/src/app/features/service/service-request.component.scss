@@ -1,0 +1,17 @@
+.assistance-note {
+  display: flex;
+  align-items: start;
+  gap: .8rem;
+  padding: 1rem;
+  margin-block: .4rem 1.1rem;
+  border: 1px solid var(--ife-line);
+  border-radius: .85rem;
+  background: var(--ife-raised);
+}
+
+.assistance-note ife-icon { color: var(--ife-accent); --ife-icon-size: 1.3rem; }
+.assistance-note p { margin: .35rem 0 0; color: var(--ife-muted); line-height: 1.5; }
+form { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; }
+label { display: grid; flex: 1 1 12rem; gap: .4rem; }
+.assistance-status { margin-bottom: 0; }
+.assistance-status:empty { margin: 0; }

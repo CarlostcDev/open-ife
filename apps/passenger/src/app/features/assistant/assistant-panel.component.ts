@@ -2,15 +2,17 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { assistantResponseSchema } from '../../../../../../packages/contracts/src/index';
 import { OpenIfeApi } from '../../../../../../packages/ui/src/api';
+import { IfeIcon } from '../../../../../../packages/ui/src/icon';
 import { Preferences } from '../../core/services/preferences';
 
 interface Message { author: 'user' | 'assistant'; text: string; }
 
 @Component({
   selector: 'ife-assistant-panel',
-  imports: [FormsModule],
+  imports: [FormsModule, IfeIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './assistant-panel.component.html',
+  styleUrl: './assistant-panel.component.scss',
 })
 export class AssistantPanelComponent {
   protected readonly api = inject(OpenIfeApi);

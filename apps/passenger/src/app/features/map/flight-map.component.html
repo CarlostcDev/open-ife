@@ -1,12 +1,37 @@
-<section class="map" [attr.aria-label]="prefs.text('Mapa de vuelo', 'Flight map')">
-  <div #map class="canvas" data-testid="flight-map"></div>
+<section class="ife-map-frame" [attr.aria-label]="prefs.text('Mapa de vuelo', 'Flight map')">
+  <div #map class="map-canvas" data-testid="flight-map"></div>
   @if (!ready()) {
-    <p role="status">{{ unavailable() ? prefs.text('Mapa no disponible en este dispositivo.', 'The map is unavailable on this device.') : prefs.text('Cargando mapa interactivo…', 'Loading the interactive map…') }}</p>
-  }
-  @if (ready()) {
-    <div class="controls">
-      <button (click)="toggleProjection()" [attr.aria-pressed]="globe()">{{ globe() ? prefs.text('Plano 2D', '2D map') : prefs.text('Globo 3D', '3D globe') }}</button>
-      <button (click)="center()">{{ prefs.text('Centrar vuelo', 'Center flight') }}</button>
+    <p class="map-notice" role="status">
+      {{ unavailable() ? prefs.text('Mapa no disponible en este dispositivo.', 'The map is unavailable on this device.') : prefs.text('Cargando mapa interactivo…', 'Loading the interactive map…') }}
+    </p>
+  } @else {
+    <div class="map-toolbar">
+      <div class="map-tools">
+        <button type="button" class="map-button map-view-toggle" (click)="toggleProjection()">
+          {{ globe() ? prefs.text('Plano 2D', '2D map') : prefs.text('Globo 3D', '3D globe') }}
+        </button>
+        @if (data.flight()) {
+          <button type="button" class="map-button" (click)="center()">{{ prefs.text('Centrar vuelo', 'Center flight') }}</button>
+        }
+        <button type="button" class="map-button" (click)="world()">{{ prefs.text('Vista mundial', 'World view') }}</button>
+      </div>
+    </div>
+
+    <div class="map-zoom" [attr.aria-label]="prefs.text('Zoom del mapa', 'Map zoom')">
+      <button class="map-button" type="button" (click)="zoom(1)" [attr.aria-label]="prefs.text('Acercar', 'Zoom in')">+</button>
+      <button class="map-button" type="button" (click)="zoom(-1)" [attr.aria-label]="prefs.text('Alejar', 'Zoom out')">−</button>
+    </div>
+
+    <div class="map-caption">
+      @if (data.flight(); as current) {
+        <div class="map-legend">
+          <span><i class="legend-line" aria-hidden="true"></i>{{ prefs.text('Ruta prevista', 'Planned route') }}</span>
+          @if (current.flight.coordinates) {
+            <span><i class="legend-aircraft" aria-hidden="true"></i>{{ prefs.text('Posición del avión', 'Aircraft position') }}</span>
+          }
+        </div>
+      }
+      <small class="map-credit">{{ satellite() ? 'NASA Earth Observatory · Natural Earth' : 'Natural Earth' }}</small>
     </div>
   }
 </section>
