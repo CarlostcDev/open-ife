@@ -13,8 +13,8 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  background: var(--ife-ink);
-  color: white;
+  background: var(--ife-raised);
+  color: var(--ife-text);
   padding: .9rem clamp(1rem, 4vw, 1.8rem);
 }
 h2 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.45rem); line-height: 1.08; letter-spacing: -.046em; }
@@ -26,7 +26,7 @@ button {
   border: 0;
   color: var(--ife-ink);
   background: var(--ife-highlight);
-  --ife-focus: var(--ife-highlight);
 }
-button:hover { background: white; }
+button:hover { background: var(--ife-accent-hover); }
+button:focus-visible { outline: 3px solid var(--ife-ink); outline-offset: -6px; }
 .dialog-body { padding: clamp(1rem, 4vw, 1.8rem); }

@@ -6,9 +6,8 @@
   gap: 1.1rem 2rem;
   min-height: 7rem;
   padding: clamp(1.15rem, 3.4vw, 2.75rem);
-  color: #fff;
-  background: var(--ife-ink);
-  --ife-focus: var(--ife-highlight);
+  color: var(--ife-text);
+  background: var(--ife-surface);
 }
 
 .menu-header h1 {
@@ -39,11 +38,12 @@
   font-weight: 700;
 }
 
-.history-button { color: #fff; background: #313131; }
-.cart-button { color: var(--ife-ink); background: var(--ife-highlight); }
+.history-button { color: var(--ife-text); background: var(--ife-raised); }
+.history-button:hover { background: var(--ife-hover); }
+.cart-button { color: var(--ife-on-accent); background: var(--ife-highlight); }
 .cart-button b { font-weight: 800; font-variant-numeric: tabular-nums; }
 
-.menu-notice { margin: 0; padding: 1rem; background: var(--ife-highlight); color: var(--ife-ink); }
+.menu-notice { margin: 0; padding: 1rem; background: var(--ife-highlight); color: var(--ife-on-accent); }
 .menu-notice:empty { padding: 0; }
 
 .menu-layout {
@@ -71,7 +71,7 @@
 }
 
 .category-tabs button.active {
-  color: var(--ife-ink);
+  color: var(--ife-on-accent);
   background: var(--ife-highlight);
   font-weight: 700;
 }
@@ -93,12 +93,12 @@
   place-items: center;
   width: 3.35rem;
   height: 3.35rem;
-  color: #fff;
-  background: var(--ife-ink);
+  color: var(--ife-text);
+  background: var(--ife-raised);
   --ife-icon-size: 1.6rem;
 }
 
-.drink-icon, .dessert-icon { color: var(--ife-ink); background: var(--ife-highlight); }
+.drink-icon, .dessert-icon { color: var(--ife-on-accent); background: var(--ife-highlight); }
 .menu-copy { min-width: 0; overflow-wrap: anywhere; }
 .menu-copy h2 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.4rem); line-height: 1.16; }
 .menu-copy p { margin: .25rem 0 0; color: var(--ife-muted); line-height: 1.38; }
@@ -126,7 +126,7 @@
   font: inherit;
 }
 
-.step-button.add { color: var(--ife-ink); background: var(--ife-highlight); }
+.step-button.add { color: var(--ife-on-accent); background: var(--ife-highlight); }
 .step-button.remove { color: var(--ife-text); background: var(--ife-raised); }
 .step-button:disabled { opacity: .46; cursor: default; }
 .menu-empty { margin: 0; padding: 1.25rem; color: var(--ife-muted); background: var(--ife-surface); }
@@ -135,7 +135,7 @@
   width: fit-content;
   margin: 0 0 1rem;
   padding: .5rem .8rem;
-  color: var(--ife-ink);
+  color: var(--ife-on-accent);
   background: var(--ife-highlight);
   font-weight: 700;
 }
@@ -157,9 +157,6 @@
 .cart-summary {
   flex-wrap: wrap;
   margin-top: 1rem;
-  background: var(--ife-ink);
-  color: #fff;
-  --ife-focus: var(--ife-highlight);
 }
 
 .history-sections {

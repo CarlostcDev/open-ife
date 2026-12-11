@@ -28,8 +28,8 @@
   justify-content: space-between;
   gap: 1.2rem;
   padding: clamp(1.25rem, 2.7vw, 2.6rem);
-  background: var(--ife-accent);
-  color: var(--ife-on-accent);
+  background: var(--ife-feature-bg);
+  color: var(--ife-feature-text);
 }
 .destination p { margin: 0 0 .45rem; font-weight: 600; }
 .destination h2 {
@@ -61,8 +61,8 @@ progress {
   background: #71736b;
 }
 progress::-webkit-progress-bar { background: transparent; }
-progress::-webkit-progress-value { background: var(--ife-ink); }
-progress::-moz-progress-bar { background: var(--ife-ink); }
+progress::-webkit-progress-value { background: var(--ife-feature-action-bg); }
+progress::-moz-progress-bar { background: var(--ife-feature-action-bg); }
 .arrival { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font-size: .88rem; }
 .arrival strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .flight-link {
@@ -73,12 +73,12 @@ progress::-moz-progress-bar { background: var(--ife-ink); }
   width: fit-content;
   min-height: var(--ife-touch);
   padding: .6rem .9rem;
-  background: var(--ife-ink);
-  color: var(--ife-surface);
+  background: var(--ife-feature-action-bg);
+  color: var(--ife-feature-action-text);
   text-decoration: none;
   font-weight: 650;
 }
-.flight-link:hover { background: var(--ife-surface); color: var(--ife-ink); }
+.flight-link:hover { background: var(--ife-feature-action-hover); }
 .earth-window { min-width: 0; min-height: 18rem; position: relative; }
 .earth-window ife-flight-map { position: absolute; inset: 0; }
 
@@ -100,13 +100,14 @@ progress::-moz-progress-bar { background: var(--ife-ink); }
   font-weight: 650;
   letter-spacing: -.03em;
   text-decoration: none;
-  color: var(--ife-ink);
+  color: var(--ife-text);
   background: var(--ife-raised);
 }
 .service-entry ife-icon:first-child { --ife-icon-size: 1.6rem; }
 .service-entry ife-icon:last-child { --ife-icon-size: 1.05rem; }
-.service-entry.featured { background: var(--ife-highlight); }
-.service-entry:hover { background: var(--ife-ink); color: white; }
+.service-entry.featured { background: var(--ife-highlight); color: var(--ife-on-accent); }
+.service-entry:hover { background: var(--ife-hover); }
+.service-entry.featured:hover { background: var(--ife-accent-hover); }
 .home-assistant { min-width: 0; }
 
 @media (max-width: 1040px) {

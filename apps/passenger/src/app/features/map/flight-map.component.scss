@@ -10,14 +10,16 @@ ife-flight-map {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  color: #fff;
-  background: #101114;
+  color: var(--ife-text);
+  background: var(--ife-surface);
 
   .map-viewport {
     position: relative;
     isolation: isolate;
     min-height: clamp(330px, 48dvh, 570px);
     flex: 1;
+    color: #fff;
+    background: var(--ife-ink);
   }
 
   .map-canvas {
@@ -42,8 +44,8 @@ ife-flight-map {
     min-height: 48px;
     padding: 0 16px;
     border: 0;
-    background: #272824;
-    color: #fff;
+    background: var(--ife-raised);
+    color: var(--ife-text);
     font: inherit;
     font-size: .9rem;
     font-weight: 650;
@@ -51,25 +53,29 @@ ife-flight-map {
   }
 
   .map-button:hover {
-    background: #393a36;
+    background: var(--ife-hover);
   }
 
   .map-button:focus-visible,
   canvas:focus-visible {
-    outline: 3px solid #d9ff22;
+    outline: 3px solid var(--ife-focus);
     outline-offset: -3px;
   }
 
+  .map-viewport canvas:focus-visible {
+    outline-color: var(--ife-highlight);
+  }
+
   .map-view-toggle {
-    color: #101114;
-    background: #d9ff22;
+    color: var(--ife-on-accent);
+    background: var(--ife-accent);
 
     &:hover {
       background: #bce900;
     }
 
     &:focus-visible {
-      outline-color: #101114;
+      outline-color: var(--ife-ink);
     }
   }
 
@@ -84,12 +90,17 @@ ife-flight-map {
     .map-button {
       width: 48px;
       padding: 0;
-      background: #101114;
+      color: #fff;
+      background: var(--ife-ink);
       font-size: 1.4rem;
       line-height: 1;
 
       &:hover {
         background: #272824;
+      }
+
+      &:focus-visible {
+        outline-color: var(--ife-highlight);
       }
     }
   }
@@ -109,14 +120,15 @@ ife-flight-map {
     margin-left: auto;
     font-size: .76rem;
     line-height: 1.3;
-    color: #e4e5e1;
+    color: var(--ife-muted);
   }
 
   .map-preview-credit {
     position: absolute;
     right: 10px;
     bottom: 8px;
-    background: #101114;
+    color: #e4e5e1;
+    background: var(--ife-ink);
     padding: 4px 6px;
   }
 
@@ -135,19 +147,21 @@ ife-flight-map {
   .legend-line {
     width: 16px;
     height: 3px;
-    background: #d9ff22;
+    background: var(--ife-highlight);
+    box-shadow: 0 0 0 1px var(--ife-ink);
   }
 
   .legend-aircraft {
-    width: 8px;
-    height: 8px;
-    transform: rotate(45deg);
-    background: #fff;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ife-highlight);
+    box-shadow: 0 0 0 1px var(--ife-ink);
   }
 
   .map-airport-label {
     padding: 4px 6px;
-    background: #101114;
+    background: var(--ife-ink);
     color: #fff;
     font-size: .76rem;
     font-weight: 700;
@@ -158,14 +172,14 @@ ife-flight-map {
   .map-aircraft {
     width: 32px;
     height: 32px;
-    background: #d9ff22;
+    background: var(--ife-highlight);
     border-radius: 50%;
     pointer-events: none;
 
     &::before {
       position: absolute;
       inset: 7px;
-      background: #101114;
+      background: var(--ife-ink);
       clip-path: polygon(50% 0%, 57% 12%, 57% 39%, 97% 63%, 97% 76%, 57% 62%, 57% 79%, 73% 91%, 73% 100%, 50% 95%, 27% 100%, 27% 91%, 43% 79%, 43% 62%, 3% 76%, 3% 63%, 43% 39%, 43% 12%);
       content: '';
     }

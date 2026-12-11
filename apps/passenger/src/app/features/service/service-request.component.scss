@@ -5,15 +5,20 @@
   gap: 1rem;
   padding: 1.2rem;
   margin-block: .4rem 1.1rem;
-  color: #fff;
-  background: var(--ife-ink);
+  color: var(--ife-text);
+  background: var(--ife-raised);
 }
 
 .assistance-note strong { font-size: 1.15rem; }
-.assistance-note strong span { color: var(--ife-highlight); }
-.assistance-note ife-icon { color: var(--ife-highlight); --ife-icon-size: 1.65rem; }
+.assistance-note strong span {
+  display: inline-block;
+  padding: .1rem .35rem;
+  color: var(--ife-on-accent);
+  background: var(--ife-highlight);
+}
+.assistance-note ife-icon { --ife-icon-size: 1.65rem; }
 .assistance-note p { margin: .35rem 0 0; line-height: 1.45; }
 form { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
 label { display: grid; flex: 1 1 12rem; gap: .4rem; font-weight: 650; }
-.assistance-status { margin: .9rem 0 0; padding: .9rem; color: var(--ife-ink); background: var(--ife-highlight); }
+.assistance-status { margin: .9rem 0 0; padding: .9rem; color: var(--ife-on-accent); background: var(--ife-highlight); }
 .assistance-status:empty { margin: 0; padding: 0; }

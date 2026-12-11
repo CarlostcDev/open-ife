@@ -48,7 +48,7 @@
   grid-template-columns: minmax(19rem, .85fr) minmax(0, 1.25fr);
   min-height: clamp(21rem, 34vw, 28rem);
   margin-bottom: .45rem;
-  color: #fff;
+  color: var(--ife-on-ink);
   background: var(--ife-ink);
   --ife-focus: var(--ife-highlight);
 }
@@ -73,7 +73,7 @@
   place-items: center;
   min-height: 11rem;
   overflow: hidden;
-  color: var(--ife-ink);
+  color: var(--ife-on-accent);
   background: var(--ife-highlight);
   --ife-icon-size: 4.5rem;
 }
@@ -129,7 +129,7 @@
   border: 0;
   border-radius: 0;
   background: var(--ife-highlight);
-  color: var(--ife-ink);
+  color: var(--ife-on-accent);
   font: inherit;
   font-weight: 700;
 }
@@ -142,8 +142,7 @@
 }
 
 .film-credit a, .playback-credit a { color: inherit; }
-.film--feature .film-credit { color: var(--ife-raised); }
-.film--feature .film-credit a { color: #fff; }
+.film--feature .film-credit { color: inherit; }
 .image-credit { display: block; }
 .playback-credit { margin-top: .9rem; }
 .playback-dialog { --ife-dialog-width: 72rem; }

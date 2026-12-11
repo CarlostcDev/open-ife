@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { OpenIfeApi } from './api';
 import { Brand } from './brand';
 import { IfeIcon } from './icon';
+import { Theme } from './theme';
 
 @Component({
   selector: 'ife-console-header',
@@ -19,6 +20,10 @@ import { IfeIcon } from './icon';
           @if (showFlight() && api.identity(); as current) {
             <span class="console-chrome-flight"><ife-icon name="plane" /> Vuelo {{ current.flightId }}</span>
           }
+          <div class="console-theme" role="group" aria-label="Tema">
+            <button type="button" class="console-button" [attr.aria-pressed]="theme.value() === 'dark'" (click)="theme.set('dark')">Oscuro</button>
+            <button type="button" class="console-button" [attr.aria-pressed]="theme.value() === 'light'" (click)="theme.set('light')">Claro</button>
+          </div>
           @if (!api.demo()) {
             <button type="button" class="console-button" (click)="api.signOut()">
               <ife-icon name="logout" /> Cerrar sesión
@@ -34,4 +39,5 @@ export class ConsoleHeader {
   readonly area = input.required<string>();
   readonly showFlight = input(false);
   protected readonly api = inject(OpenIfeApi);
+  protected readonly theme = inject(Theme);
 }

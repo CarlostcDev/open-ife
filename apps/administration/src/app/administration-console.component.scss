@@ -21,16 +21,14 @@
   border-radius: 0;
   padding: .6rem 1.05rem;
   background: var(--console-lifted);
-  color: var(--console-ink);
+  color: var(--console-text);
   text-align: start;
   font-weight: 700;
 }
 
-.workspace-link:hover { background: #d7dad4; }
+.workspace-link:hover { background: var(--console-hover); }
 
-.workspace-link[aria-pressed='true'] { background: var(--console-ink); color: #fff; }
-
-.workspace-link[aria-pressed='true'] ife-icon { color: var(--console-highlight); }
+.workspace-link[aria-pressed='true'] { background: var(--console-accent); color: var(--console-accent-ink); }
 
 .workspace-content { min-width: 0; }
 

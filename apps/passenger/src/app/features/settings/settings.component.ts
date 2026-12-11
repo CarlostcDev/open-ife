@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, output, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { OpenIfeApi } from '../../../../../../packages/ui/src/api';
 import { Dialog } from '../../../../../../packages/ui/src/dialog';
+import { Theme } from '../../../../../../packages/ui/src/theme';
 import { Preferences } from '../../core/services/preferences';
 import { RequestOutbox } from '../service/request-outbox';
 
@@ -16,6 +17,7 @@ export class SettingsComponent {
   readonly closed = output<void>();
   protected readonly api = inject(OpenIfeApi);
   protected readonly prefs = inject(Preferences);
+  protected readonly theme = inject(Theme);
   protected readonly outbox = inject(RequestOutbox);
   protected readonly error = signal('');
   protected readonly busy = signal(false);

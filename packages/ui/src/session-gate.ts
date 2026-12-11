@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, contentChild, inject, OnInit, signa
 import { ApiError, OpenIfeApi } from './api';
 import { Brand } from './brand';
 import { IfeIcon } from './icon';
+import { Theme } from './theme';
 
 @Component({
   selector: 'ife-session',
@@ -33,6 +34,8 @@ export class SessionGate implements OnInit {
   protected readonly api = inject(OpenIfeApi);
   protected readonly error = signal('');
   protected readonly loading = signal(true);
+
+  constructor() { inject(Theme); }
 
   ngOnInit(): void { void this.connect(); }
 

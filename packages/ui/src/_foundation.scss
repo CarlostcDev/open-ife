@@ -7,21 +7,29 @@
 }
 
 :root {
-  color-scheme: light;
-  --ife-bg: #f6f6f3;
-  --ife-surface: #fff;
-  --ife-raised: #e8e9e5;
-  --ife-text: #101114;
-  --ife-muted: #535650;
+  color-scheme: dark;
+  --ife-bg: #101114;
+  --ife-surface: #1b1c20;
+  --ife-raised: #292a2f;
+  --ife-hover: #36373c;
+  --ife-text: #fff;
+  --ife-muted: #bfc0c4;
   --ife-highlight: #d9ff22;
   --ife-accent: var(--ife-highlight);
+  --ife-accent-hover: #c4e71e;
   --ife-ink: #101114;
+  --ife-on-ink: #fff;
   --ife-on-accent: var(--ife-ink);
-  --ife-line: #e0e1dc;
-  --ife-control-border: #62675d;
-  --ife-focus: var(--ife-ink);
-  --ife-ok: #21643b;
-  --ife-danger: #a32719;
+  --ife-line: #3d3f45;
+  --ife-control-border: #777981;
+  --ife-focus: var(--ife-highlight);
+  --ife-feature-bg: var(--ife-surface);
+  --ife-feature-text: var(--ife-text);
+  --ife-feature-action-bg: var(--ife-accent);
+  --ife-feature-action-text: var(--ife-on-accent);
+  --ife-feature-action-hover: var(--ife-accent-hover);
+  --ife-ok: #8be2a5;
+  --ife-danger: #ff998b;
   --ife-font: 'Google Sans', system-ui, sans-serif;
   --ife-mono: var(--ife-font);
   --ife-radius: 0;
@@ -30,6 +38,26 @@
   font-family: var(--ife-font);
   color: var(--ife-text);
   background: var(--ife-bg);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --ife-bg: #f6f6f3;
+  --ife-surface: #fff;
+  --ife-raised: #e8e9e5;
+  --ife-hover: #d7dad1;
+  --ife-text: var(--ife-ink);
+  --ife-muted: #535650;
+  --ife-line: #e0e1dc;
+  --ife-control-border: #62675d;
+  --ife-focus: var(--ife-ink);
+  --ife-feature-bg: var(--ife-accent);
+  --ife-feature-text: var(--ife-on-accent);
+  --ife-feature-action-bg: var(--ife-ink);
+  --ife-feature-action-text: var(--ife-on-ink);
+  --ife-feature-action-hover: #343531;
+  --ife-ok: #21643b;
+  --ife-danger: #a32719;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -41,7 +69,15 @@ a { color: var(--ife-text); text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid var(--ife-focus); outline-offset: 3px; }
 ::selection { color: var(--ife-ink); background: var(--ife-highlight); }
 
-.ife-high-contrast {
+:root.ife-high-contrast {
+  --ife-bg: #000;
+  --ife-surface: #101114;
+  --ife-raised: #292a2f;
+  --ife-text: #fff;
+  --ife-muted: #e8e9ec;
+  --ife-control-border: #bfc0c4;
+}
+:root.ife-high-contrast[data-theme='light'] {
   --ife-bg: #fff;
   --ife-surface: #fff;
   --ife-raised: #ddd;

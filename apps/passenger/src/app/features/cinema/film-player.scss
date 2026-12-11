@@ -2,6 +2,7 @@ video {
   display: block;
   width: 100%;
   max-height: 70dvh;
-  background: #101114;
+  background: var(--ife-ink);
+  color-scheme: dark;
   filter: brightness(var(--cabin-brightness, 1));
 }

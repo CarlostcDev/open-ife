@@ -1,16 +1,16 @@
 @use './foundation';
 
 :root {
-  --console-bg: var(--ife-bg, #f6f6f3);
-  --console-surface: var(--ife-surface, #fff);
-  --console-lifted: var(--ife-raised, #e8e9e5);
-  --console-text: var(--ife-text, #101114);
-  --console-muted: var(--ife-muted, #535650);
-  --console-accent: var(--ife-accent, #d9ff22);
-  --console-accent-ink: var(--ife-on-accent, #101114);
-  --console-highlight: var(--ife-highlight, #d9ff22);
-  --console-ink: var(--ife-ink, #101114);
-  --console-danger: #a6221b;
+  --console-bg: var(--ife-bg);
+  --console-surface: var(--ife-surface);
+  --console-lifted: var(--ife-raised);
+  --console-hover: var(--ife-hover);
+  --console-text: var(--ife-text);
+  --console-muted: var(--ife-muted);
+  --console-accent: var(--ife-accent);
+  --console-accent-ink: var(--ife-on-accent);
+  --console-highlight: var(--ife-highlight);
+  --console-danger: var(--ife-danger);
   --console-max: 1440px;
   --console-gutter: clamp(1rem, 3.8vw, 3.5rem);
   background: var(--console-bg);
@@ -23,22 +23,17 @@
   z-index: 20;
   padding: .8rem 1rem;
   background: var(--console-highlight);
-  color: var(--console-ink);
+  color: var(--console-accent-ink);
   translate: 0 calc(-100% - 1rem);
 }
 
 .console-skip:focus { translate: 0 0; }
 
 .console-chrome {
-  --ife-text: #fff;
-  --ife-accent: var(--console-highlight);
-  --ife-brand-mark: var(--console-highlight);
   --ife-brand-size: 1.55rem;
-  background: var(--console-ink);
-  color: #fff;
+  background: var(--console-surface);
+  color: var(--console-text);
 }
-
-.console-chrome :focus-visible { outline-color: var(--console-highlight); }
 
 .console-chrome-inner {
   width: min(var(--console-max), 100%);
@@ -60,7 +55,6 @@
 }
 
 .console-chrome-area {
-  color: #fff;
   font-size: .92rem;
   font-weight: 600;
 }
@@ -72,14 +66,14 @@
   min-height: 48px;
   padding-inline: .8rem;
   background: var(--console-highlight);
-  color: var(--console-ink);
+  color: var(--console-accent-ink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .console-chrome-demo {
-  color: #e3e3df;
+  color: var(--console-muted);
   font-size: .85rem;
 }
 
@@ -95,8 +89,8 @@
   align-items: flex-end;
   padding: clamp(1.05rem, 3vw, 2.4rem);
   margin-block-end: clamp(1.15rem, 3vw, 2.5rem);
-  background: var(--console-accent);
-  color: var(--console-accent-ink);
+  background: var(--console-surface);
+  color: var(--console-text);
 }
 
 .console-page-heading h1 {
@@ -118,43 +112,46 @@
   border: 0;
   border-radius: 0;
   background: var(--console-lifted);
-  color: var(--console-ink);
+  color: var(--console-text);
   font-size: .9rem;
   line-height: 1.2;
   font-weight: 700;
   text-align: center;
 }
 
-.console-button:hover:not(:disabled) { background: var(--console-highlight); }
+.console-button:hover:not(:disabled) { background: var(--console-hover); }
 
 .console-button--primary {
   background: var(--console-accent);
   color: var(--console-accent-ink);
 }
 
-.console-button--primary:hover:not(:disabled) { background: var(--console-ink); color: var(--console-surface); }
+.console-button--primary:hover:not(:disabled) { background: var(--console-text); color: var(--console-bg); }
 
-.console-button[aria-pressed='true'] {
-  background: var(--console-ink);
-  color: #fff;
+.console-button[aria-pressed='true'],
+.console-button[aria-pressed='true']:hover:not(:disabled) {
+  background: var(--console-accent);
+  color: var(--console-accent-ink);
 }
 
-.console-chrome .console-button {
-  background: #292a2d;
-  color: #fff;
+.console-theme {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--console-lifted);
 }
 
-.console-chrome .console-button:hover { background: #424348; }
+.console-theme .console-button { padding-inline: .8rem; }
 
 .console-message {
   margin: 0;
   background: var(--console-highlight);
-  color: var(--console-ink);
+  color: var(--console-accent-ink);
   padding: .75rem 1rem;
   font-weight: 600;
 }
 
-.console-message[role='alert'] { background: var(--console-danger); color: #fff; }
+.console-message[role='alert'] { background: var(--console-surface); color: var(--console-danger); }
 
 @media (max-width: 620px) {
   .console-chrome-inner { padding-block: .7rem; row-gap: .35rem; }

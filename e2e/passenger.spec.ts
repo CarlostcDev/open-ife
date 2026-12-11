@@ -1,5 +1,30 @@
 import { expect, test } from '@playwright/test';
 
+test('usa el modo oscuro por defecto y conserva el tema en cabina y consolas', async ({ context, page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+
+  const crew = await context.newPage();
+  await crew.goto('/crew/');
+  await expect(crew.locator('html')).toHaveCSS('color-scheme', 'dark');
+
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await page.getByLabel('Tema', { exact: true }).selectOption('light');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  await expect(crew.locator('html')).toHaveCSS('color-scheme', 'light');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Hola, Ana.' })).toBeVisible();
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+
+  const admin = await context.newPage();
+  await admin.goto('/admin/');
+  await expect(admin.locator('html')).toHaveCSS('color-scheme', 'light');
+  await admin.getByRole('button', { name: 'Oscuro', exact: true }).click();
+  await expect(admin.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+});
+
 test('registra pedidos y asistencia y completa el servicio desde tripulación', async ({ page, context }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Hola, Ana.', exact: true })).toBeVisible();

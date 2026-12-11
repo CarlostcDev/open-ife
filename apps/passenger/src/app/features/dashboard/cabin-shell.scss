@@ -17,10 +17,8 @@
   min-height: var(--masthead-height);
   gap: 1rem;
   padding-inline: clamp(.85rem, 3vw, 2.8rem);
-  background: var(--ife-ink);
-  color: white;
-  --ife-brand-text: white;
-  --ife-focus: var(--ife-highlight);
+  background: var(--ife-surface);
+  color: var(--ife-text);
 }
 .brand-link {
   display: flex;
@@ -35,9 +33,9 @@
   gap: .55rem;
 }
 .connection { font-size: .88rem; font-weight: 500; }
-.status-signal { width: .56rem; height: .56rem; background: var(--ife-highlight); }
-.is-offline .status-signal { background: #ff6a42; }
-.demo-label { margin-left: .4rem; color: #d3d5d0; }
+.status-signal { width: .56rem; height: .56rem; background: var(--ife-ok); }
+.is-offline .status-signal { background: var(--ife-danger); }
+.demo-label { margin-left: .4rem; color: var(--ife-muted); }
 .tools { justify-self: end; }
 .tool, .seat {
   display: inline-flex;
@@ -51,12 +49,12 @@
 }
 .tool {
   border: 0;
-  background: #282a28;
+  background: var(--ife-raised);
   padding: .5rem;
-  color: white;
+  color: var(--ife-text);
 }
 .tool.help { padding-inline: .85rem; }
-.tool:hover { background: white; color: var(--ife-ink); }
+.tool:hover { background: var(--ife-hover); }
 .seat { padding-inline: .7rem; background: var(--ife-highlight); color: var(--ife-ink); }
 .seat-label { font-weight: 500; }
 
@@ -71,8 +69,7 @@
   min-height: calc(100dvh - var(--masthead-height));
   padding: 1rem .5rem;
   gap: .35rem;
-  background: var(--ife-ink);
-  --ife-focus: var(--ife-highlight);
+  background: var(--ife-surface);
 }
 .cabin-navigation a {
   display: grid;
@@ -81,14 +78,14 @@
   min-height: 4.45rem;
   gap: .35rem;
   padding: .45rem .2rem;
-  color: white;
+  color: var(--ife-text);
   text-decoration: none;
   text-align: center;
   font-size: .8rem;
   font-weight: 600;
   --ife-icon-size: 1.45rem;
 }
-.cabin-navigation a:hover { background: #282a28; }
+.cabin-navigation a:hover { background: var(--ife-hover); }
 .cabin-navigation a.active { background: var(--ife-highlight); color: var(--ife-ink); }
 .cabin-navigation a.active:focus-visible { outline-offset: -5px; outline-color: var(--ife-ink); }
 .cabin-navigation span { overflow-wrap: anywhere; }
@@ -110,7 +107,7 @@
   background: var(--ife-highlight);
   transform: translateY(-200%);
 }
-.skip:focus { transform: none; }
+.skip:focus { transform: none; outline: 3px solid var(--ife-ink); outline-offset: -5px; }
 
 @media (max-width: 940px) {
   .masthead { grid-template-columns: 1fr auto auto; }

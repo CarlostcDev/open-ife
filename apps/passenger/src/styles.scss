@@ -15,12 +15,12 @@ html { scroll-padding-block: 4.65rem; }
   font-weight: 650;
   text-decoration: none;
 }
-.primary:hover:not(:disabled) { background: var(--ife-ink); color: var(--ife-surface); }
+.primary:hover:not(:disabled) { background: var(--ife-accent-hover); }
 .ghost {
   background: var(--ife-raised);
   color: var(--ife-text);
 }
-.ghost:hover:not(:disabled) { background: #d7dad1; }
+.ghost:hover:not(:disabled) { background: var(--ife-hover); }
 .primary:disabled, .ghost:disabled { background: var(--ife-raised); color: var(--ife-muted); }
 
 .content-page { width: 100%; margin-inline: auto; }
@@ -41,7 +41,7 @@ html { scroll-padding-block: 4.65rem; }
 
 input:not([type='checkbox']):not([type='range']), select, textarea {
   min-height: var(--ife-touch);
-  border: 0;
+  border: 1px solid var(--ife-control-border);
   border-radius: 0;
   padding: .6rem .8rem;
   background: var(--ife-raised);

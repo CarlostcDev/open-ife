@@ -44,8 +44,8 @@
   align-items: center;
   min-height: 82px;
   padding: .85rem clamp(.85rem, 2.2vw, 1.35rem);
-  background: var(--console-ink);
-  color: #fff;
+  background: var(--console-lifted);
+  color: var(--console-text);
 }
 
 .queue:nth-child(2) .queue-heading {
@@ -55,8 +55,7 @@
 
 .queue-heading h3 { margin: 0; font-size: clamp(1.25rem, 2.3vw, 1.75rem); line-height: 1.05; }
 .queue-heading p { margin: .25rem 0 0; font-size: .875rem; }
-.queue-heading > ife-icon { --ife-icon-size: 1.45rem; color: var(--console-highlight); }
-.queue:nth-child(2) .queue-heading > ife-icon { color: inherit; }
+.queue-heading > ife-icon { --ife-icon-size: 1.45rem; }
 
 .queue-count {
   min-width: 1.6ch;
@@ -112,12 +111,12 @@
   font-size: .815rem;
   font-weight: 750;
   background: var(--console-highlight);
-  color: var(--console-ink);
+  color: var(--console-accent-ink);
 }
 
 .ticket-status:is([data-status='accepted'], [data-status='acknowledged']) {
-  background: var(--console-ink);
-  color: var(--console-surface);
+  background: var(--console-text);
+  color: var(--console-bg);
 }
 
 .ticket-status:is([data-status='fulfilled'], [data-status='resolved']) {
@@ -125,7 +124,7 @@
   color: var(--console-text);
 }
 
-.ticket-status[data-status='cancelled'] { background: var(--console-danger); color: #fff; }
+.ticket-status[data-status='cancelled'] { background: var(--console-lifted); color: var(--console-danger); }
 .ticket-category[data-category='medical'] { color: var(--console-danger); font-weight: 750; }
 
 .ticket-lines {

@@ -6,9 +6,8 @@
   grid-template-areas: 'heading log' 'heading form' 'heading suggestions';
   column-gap: clamp(1rem, 3vw, 2rem);
   padding: clamp(1rem, 3vw, 2rem);
-  background: var(--ife-ink);
-  color: white;
-  --ife-focus: var(--ife-highlight);
+  background: var(--ife-surface);
+  color: var(--ife-text);
 }
 
 .assistant-heading {
@@ -55,7 +54,7 @@
   max-width: 94%;
   margin: 0;
   padding: .65rem .8rem;
-  background: var(--ife-surface);
+  background: var(--ife-raised);
   color: var(--ife-text);
   line-height: 1.45;
   overflow-wrap: anywhere;
@@ -73,7 +72,7 @@
   gap: .4rem;
 }
 
-.ask-form input { flex: 1 1 0; min-width: 0; background: var(--ife-surface); }
+.ask-form input { flex: 1 1 0; min-width: 0; }
 
 .ask-form button {
   min-width: var(--ife-touch);
@@ -82,7 +81,7 @@
   color: var(--ife-ink);
 }
 
-.ask-form button:hover:not(:disabled) { background: white; }
+.ask-form button:hover:not(:disabled) { background: var(--ife-accent-hover); }
 .ask-form button:disabled { background: var(--ife-raised); color: var(--ife-muted); }
 
 .suggestions {
@@ -93,9 +92,7 @@
   margin-top: .5rem;
 }
 
-.suggestions .ghost { background: #303136; color: white; padding-inline: .75rem; }
-.suggestions .ghost:hover:not(:disabled) { background: white; color: var(--ife-ink); }
-.suggestions .ghost:disabled { color: #b6b8bf; }
+.suggestions .ghost { padding-inline: .75rem; }
 
 @media (max-width: 680px) {
   .assistant-panel {

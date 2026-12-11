@@ -10,6 +10,13 @@
             <option value="EN">English</option>
           </select>
         </div>
+        <div class="select-row">
+          <label for="cabin-theme">{{ prefs.text('Tema', 'Theme') }}</label>
+          <select id="cabin-theme" [ngModel]="theme.value()" (ngModelChange)="theme.set($event)">
+            <option value="dark">{{ prefs.text('Oscuro', 'Dark') }}</option>
+            <option value="light">{{ prefs.text('Claro', 'Light') }}</option>
+          </select>
+        </div>
         <div class="range-row">
           <label for="cabin-brightness">{{ prefs.text('Brillo', 'Brightness') }}</label>
           <span aria-hidden="true">{{ prefs.value().brightness }} %</span>

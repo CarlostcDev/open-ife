@@ -5,7 +5,7 @@
 .flight-page {
   display: grid;
   gap: 0;
-  color: var(--ife-text, #101114);
+  color: var(--ife-text);
 }
 
 .flight-page-heading {
@@ -26,7 +26,7 @@
 
   p {
     margin: 10px 0 0;
-    color: var(--ife-muted, #535650);
+    color: var(--ife-muted);
     font-size: 1.03rem;
   }
 }
@@ -58,8 +58,8 @@
   grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
   gap: 28px;
   padding: 24px;
-  color: var(--ife-on-accent);
-  background: var(--ife-accent);
+  color: var(--ife-feature-text);
+  background: var(--ife-feature-bg);
 }
 
 .telemetry-header h2,
@@ -83,17 +83,13 @@
   margin-top: 12px;
   padding: 0 14px;
   border: 0;
-  color: #fff;
-  background: var(--ife-ink);
+  color: var(--ife-feature-action-text);
+  background: var(--ife-feature-action-bg);
   font-size: .875rem;
   font-weight: 650;
 
   &:hover {
-    background: #343531;
-  }
-
-  &:focus-visible {
-    outline-color: var(--ife-ink);
+    background: var(--ife-feature-action-hover);
   }
 }
 
@@ -135,7 +131,7 @@
 
   p {
     margin: 8px 0 0;
-    color: var(--ife-muted, #535650);
+    color: var(--ife-muted);
   }
 
   .destination-zone {
