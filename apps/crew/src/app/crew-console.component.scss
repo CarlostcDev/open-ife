@@ -1,6 +1,7 @@
 :host { display: block; min-height: 100dvh; }
 
 .console-page-heading {
-  border-inline-start: 3px solid var(--console-accent);
-  padding-inline-start: clamp(.85rem, 2vw, 1.5rem);
+  max-width: none;
+  background: var(--console-highlight);
+  color: var(--console-ink);
 }

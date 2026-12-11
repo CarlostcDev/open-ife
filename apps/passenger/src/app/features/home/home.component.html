@@ -1,64 +1,57 @@
 <div class="cabin-home">
-  <section class="welcome-layout" [attr.aria-label]="prefs.text('Bienvenida', 'Welcome')">
-    <article class="welcome-hero">
-      <img class="horizon" src="experience/horizon.jpg" alt="" fetchpriority="high" />
-      <div class="welcome-copy">
-        <p class="welcome-label"><span></span>{{ prefs.text('Bienvenida a bordo', 'Welcome aboard') }}</p>
-        <h1>{{ prefs.text('El cielo es', 'The sky is') }}<br /><em>{{ prefs.text('tu espacio.', 'your space.') }}</em></h1>
-        @if (api.identity()?.displayName; as name) {
-          <p class="greeting">{{ prefs.text('Hola', 'Hello') }}, {{ name }}. {{ prefs.text('Ponte cómodo y disfruta del vuelo.', 'Settle in and enjoy the flight.') }}</p>
-        }
-        <a class="primary welcome-cta" routerLink="/cinema">
-          {{ prefs.text('Explorar ahora', 'Explore now') }}<ife-icon name="arrow-right" />
-        </a>
-      </div>
-    </article>
+  <header class="home-heading">
+    @if (api.identity()?.displayName; as name) {
+      <h1>{{ prefs.text('Hola', 'Hello') }}, {{ name }}.</h1>
+    } @else {
+      <h1>{{ prefs.text('A bordo', 'On board') }}</h1>
+    }
+    @if (data.flight(); as current) {
+      <span>{{ prefs.text('Vuelo', 'Flight') }} {{ current.flight.flightNumber }}</span>
+    }
+  </header>
 
-    <article class="journey-card">
-      <header class="journey-header">
-        <h2>{{ prefs.text('Información de vuelo', 'Flight information') }}</h2>
-        <span class="journey-mark"><ife-icon name="plane" /></span>
-      </header>
-      @if (data.flight(); as current) {
-        <dl class="airports">
-          <div>
-            <dt>{{ prefs.text('Origen', 'Origin') }}</dt>
-            <dd><strong>{{ current.flight.originCode }}</strong><span>{{ current.flight.origin }}</span></dd>
+  <div class="flight-board">
+    @if (data.flight(); as current) {
+      <section class="flight-brief" aria-labelledby="destination-heading">
+        <header class="destination">
+          <p>{{ prefs.text('Destino', 'Destination') }}</p>
+          <h2 id="destination-heading">{{ current.flight.destination }}</h2>
+        </header>
+        <div class="flight-route">
+          <div class="route-codes">
+            <div><strong>{{ current.flight.originCode }}</strong><span>{{ current.flight.origin }}</span></div>
+            <ife-icon name="plane" />
+            <div><strong>{{ current.flight.destinationCode }}</strong><span>{{ current.flight.destination }}</span></div>
           </div>
-          <div>
-            <dt>{{ prefs.text('Destino', 'Destination') }}</dt>
-            <dd><strong>{{ current.flight.destinationCode }}</strong><span>{{ current.flight.destination }}</span></dd>
-          </div>
-        </dl>
-        <div class="journey-progress">
           @if (current.flight.progress !== null) {
-            <div class="route-meter">
-              <progress [value]="current.flight.progress" max="100" [attr.aria-label]="prefs.text('Progreso del vuelo', 'Flight progress')"></progress>
-              <span class="route-beacon" [style.left.%]="current.flight.progress" aria-hidden="true"><ife-icon name="plane" /></span>
-            </div>
-          } @else {
-            <div class="waiting-track" aria-hidden="true"></div>
+            <progress [value]="current.flight.progress" max="100" [attr.aria-label]="prefs.text('Progreso del vuelo', 'Flight progress')"></progress>
           }
-          <div>
+          <div class="arrival">
             <span>{{ current.flight.eta ? prefs.text('Tiempo restante', 'Time remaining') : prefs.text('Llegada prevista', 'Scheduled arrival') }}</span>
             <strong>{{ current.flight.eta ?? current.flight.arrival }}</strong>
           </div>
         </div>
-        <a class="journey-link" routerLink="/flight">{{ prefs.text('Ver mapa de vuelo', 'Open flight map') }}<ife-icon name="arrow-right" /></a>
-      } @else {
-        <p class="journey-waiting">{{ prefs.text('Consultando información del vuelo.', 'Checking flight information.') }}</p>
-      }
-    </article>
-  </section>
+        <a class="flight-link" routerLink="/flight">{{ prefs.text('Abrir mapa de vuelo', 'Open flight map') }} <ife-icon name="arrow-right" /></a>
+      </section>
+    } @else {
+      <section class="flight-brief">
+        <header class="destination"><h2>{{ prefs.text('Tu vuelo', 'Your flight') }}</h2></header>
+        <p>{{ prefs.text('Consultando información del vuelo.', 'Checking flight information.') }}</p>
+      </section>
+    }
+    <div class="earth-window">
+      @defer (on idle) { <ife-flight-map [preview]="true" /> }
+    </div>
+  </div>
 
   <section class="onboard" aria-labelledby="onboard-title">
-    <h2 id="onboard-title">{{ prefs.text('A bordo', 'On board') }}</h2>
-    <div class="onboard-grid">
+    <h2 id="onboard-title">{{ prefs.text('Ocio y servicios', 'Entertainment and services') }}</h2>
+    <div class="service-bar">
       @for (item of services; track item.url) {
-        <a class="service-tile" [routerLink]="item.url">
-          <span class="service-mark" [class]="item.icon"><ife-icon [name]="item.icon" /></span>
-          <div><h3>{{ prefs.text(item.es, item.en) }}</h3><p>{{ prefs.text(item.detailEs, item.detailEn) }}</p></div>
-          <ife-icon class="tile-arrow" name="chevron-right" />
+        <a class="service-entry" [class.featured]="$first" [routerLink]="item.url">
+          <ife-icon [name]="item.icon" />
+          <span>{{ prefs.text(item.es, item.en) }}</span>
+          <ife-icon name="arrow-right" />
         </a>
       }
     </div>

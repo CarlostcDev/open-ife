@@ -1,5 +1,5 @@
 export const designTokens = {
-  colors: { ink: '#181621', panel: '#24212f', sky: '#ffb96a', mist: '#bcb3c6', alert: '#ffada8' },
-  radii: { card: '16px', control: '10px', pill: '999px' },
+  colors: { ink: '#101114', panel: '#fff', accent: '#d9ff22', mist: '#e8e9e5', alert: '#a32719' },
+  radii: { card: '0', control: '0', pill: '0' },
   spacing: { xs: '8px', sm: '12px', md: '18px', lg: '30px' },
 } as const;

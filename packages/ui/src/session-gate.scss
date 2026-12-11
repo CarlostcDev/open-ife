@@ -1,27 +1,29 @@
 .session-box {
-  width: min(29rem, calc(100% - 2rem));
-  margin: 17dvh auto 2rem;
-  padding: clamp(1.35rem, 5vw, 2.5rem);
-  border: 1px solid var(--ife-line);
-  border-radius: 1.15rem;
-  background:
-    radial-gradient(ellipse at top right, rgba(136, 94, 132, .19), transparent 70%),
-    var(--ife-surface);
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 1.2rem;
+  width: min(36rem, calc(100% - 2rem));
+  min-height: 22rem;
+  margin: 12dvh auto 2rem;
+  padding: clamp(1.6rem, 6vw, 4rem);
+  background: var(--ife-accent);
+  color: var(--ife-on-accent);
+  --ife-focus: var(--ife-ink);
+  --ife-brand-text: var(--ife-on-accent);
 }
-h1 { margin: 0 0 1.3rem; --ife-brand-size: 2rem; }
-p { color: var(--ife-muted); line-height: 1.55; }
-[role='alert'] { color: var(--ife-danger); }
+h1 { margin: 0; --ife-brand-size: clamp(2rem, 6vw, 3.2rem); }
+p { margin: 0; line-height: 1.5; }
+[role='alert'] { background: var(--ife-ink); color: white; padding: .75rem 1rem; }
 button {
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  background: var(--ife-accent);
-  color: var(--ife-ink);
+  gap: .8rem;
+  background: var(--ife-ink);
+  color: white;
   border: 0;
-  border-radius: .65rem;
   min-height: var(--ife-touch);
-  padding: .5rem 1rem;
-  font-weight: 800;
+  padding: .6rem 1rem;
+  font-weight: 650;
 }
-button:hover { background: var(--ife-accent-soft); }
+button:hover { background: white; color: var(--ife-ink); }

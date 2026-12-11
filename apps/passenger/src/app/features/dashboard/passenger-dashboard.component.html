@@ -1,48 +1,39 @@
 <div class="cabin-shell" [style.--cabin-brightness]="prefs.value().brightness / 100">
   <a class="skip" href="#content">{{ prefs.text('Saltar al contenido', 'Skip to content') }}</a>
-  <header class="cabin-header">
-    <div class="header-inner">
-      <a class="brand-link" routerLink="/" aria-label="OpenIFE"><ife-brand /></a>
-      <div class="header-meta">
-        @if (data.flight(); as current) {
-          <div class="flight-id"><ife-icon name="plane" /><span>{{ current.flight.flightNumber }}</span></div>
-        }
-        <div class="link-state" role="status" [class.is-offline]="data.connectivity() === 'offline'">
-          <span class="status-dot" aria-hidden="true"></span>
-          @switch (data.connectivity()) {
-            @case ('online') { <span>{{ prefs.text('Conectado', 'Connected') }}</span> }
-            @case ('offline') { <span>{{ prefs.text('Sin conexión', 'Offline') }}</span> }
-            @default { <span>{{ prefs.text('Conectando', 'Connecting') }}</span> }
-          }
-        </div>
-        @if (api.demo()) { <span class="demo-label">{{ prefs.text('Modo demo', 'Demo mode') }}</span> }
-      </div>
-      <div class="header-actions">
-        <button class="header-button help" type="button" (click)="modal.set('assistance')" [attr.aria-label]="prefs.text('Solicitar ayuda', 'Request help')">
-          <ife-icon name="bell" /><span>{{ prefs.text('Solicitar ayuda', 'Request help') }}</span>
-        </button>
-        <button class="header-button" type="button" (click)="modal.set('settings')" [attr.aria-label]="prefs.text('Ajustes', 'Settings')">
-          <ife-icon name="settings" />
-        </button>
-        @if (api.identity()?.seat; as seat) {
-          <span class="seat-tag" [attr.aria-label]="prefs.text('Asiento ', 'Seat ') + seat">{{ seat }}</span>
-        }
-      </div>
+
+  <header class="masthead">
+    <a class="brand-link" routerLink="/" aria-label="OpenIFE"><ife-brand /></a>
+    <div class="connection" role="status" [class.is-offline]="data.connectivity() === 'offline'">
+      <span class="status-signal" aria-hidden="true"></span>
+      @switch (data.connectivity()) {
+        @case ('online') { <span>{{ prefs.text('Conectado', 'Connected') }}</span> }
+        @case ('offline') { <span>{{ prefs.text('Sin conexión', 'Offline') }}</span> }
+        @default { <span>{{ prefs.text('Conectando', 'Connecting') }}</span> }
+      }
+      @if (api.demo()) { <span class="demo-label">{{ prefs.text('Demo', 'Demo') }}</span> }
+    </div>
+
+    <div class="tools">
+      <button class="tool help" type="button" (click)="modal.set('assistance')" [attr.aria-label]="prefs.text('Solicitar ayuda', 'Request help')">
+        <ife-icon name="bell" /><span>{{ prefs.text('Solicitar ayuda', 'Request help') }}</span>
+      </button>
+      <button class="tool" type="button" (click)="modal.set('settings')" [attr.aria-label]="prefs.text('Ajustes', 'Settings')"><ife-icon name="settings" /></button>
+      @if (api.identity()?.seat; as seat) {
+        <span class="seat"><span class="seat-label">{{ prefs.text('Asiento', 'Seat') }}</span> {{ seat }}</span>
+      }
     </div>
   </header>
 
-  <main id="content" class="cabin-stage" tabindex="-1"><router-outlet /></main>
-
   <nav class="cabin-navigation" [attr.aria-label]="prefs.text('Cabina', 'Cabin')">
-    <div class="nav-inner">
-      @for (section of sections; track section.url) {
-        <a [routerLink]="section.url" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
-          <ife-icon [name]="section.icon" />
-          <span>{{ prefs.text(section.es, section.en) }}</span>
-        </a>
-      }
-    </div>
+    @for (section of sections; track section.url) {
+      <a [routerLink]="section.url" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+        <ife-icon [name]="section.icon" />
+        <span>{{ prefs.text(section.es, section.en) }}</span>
+      </a>
+    }
   </nav>
+
+  <main id="content" class="cabin-stage" tabindex="-1"><router-outlet /></main>
 </div>
 
 @if (modal() === 'settings') { <ife-settings (closed)="modal.set(null)" /> }

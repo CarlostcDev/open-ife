@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 test('registra pedidos y asistencia y completa el servicio desde tripulación', async ({ page, context }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /el cielo es/i })).toBeVisible();
-  await expect(page.getByText('Hola, Ana.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hola, Ana.', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reikiavik', exact: true })).toBeVisible();
   await page.getByRole('navigation', { name: 'Cabina' }).getByRole('link', { name: 'Carta', exact: true }).click();
   await page.getByRole('button', { name: 'Añadir Bowl mediterráneo' }).click();
   await page.getByRole('button', { name: 'Pedido 1' }).click();
@@ -80,7 +80,7 @@ test('carga MapLibre, alterna el globo, avanza la telemetría y consulta Aether 
   await page.getByRole('link', { name: 'Home', exact: true }).click();
   await page.getByRole('button', { name: 'Arrival time' }).click();
   await expect(page.getByRole('log')).toContainText('Demo mode');
-  await page.getByRole('link', { name: 'Explore now' }).click();
+  await page.getByRole('link', { name: 'Watch films', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Big Buck Bunny' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Tears of Steel' })).toBeVisible();
 });

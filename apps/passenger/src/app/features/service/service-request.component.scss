@@ -1,17 +1,19 @@
 .assistance-note {
   display: flex;
   align-items: start;
-  gap: .8rem;
-  padding: 1rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem;
   margin-block: .4rem 1.1rem;
-  border: 1px solid var(--ife-line);
-  border-radius: .85rem;
-  background: var(--ife-raised);
+  color: #fff;
+  background: var(--ife-ink);
 }
 
-.assistance-note ife-icon { color: var(--ife-accent); --ife-icon-size: 1.3rem; }
-.assistance-note p { margin: .35rem 0 0; color: var(--ife-muted); line-height: 1.5; }
-form { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; }
-label { display: grid; flex: 1 1 12rem; gap: .4rem; }
-.assistance-status { margin-bottom: 0; }
-.assistance-status:empty { margin: 0; }
+.assistance-note strong { font-size: 1.15rem; }
+.assistance-note strong span { color: var(--ife-highlight); }
+.assistance-note ife-icon { color: var(--ife-highlight); --ife-icon-size: 1.65rem; }
+.assistance-note p { margin: .35rem 0 0; line-height: 1.45; }
+form { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
+label { display: grid; flex: 1 1 12rem; gap: .4rem; font-weight: 650; }
+.assistance-status { margin: .9rem 0 0; padding: .9rem; color: var(--ife-ink); background: var(--ife-highlight); }
+.assistance-status:empty { margin: 0; padding: 0; }

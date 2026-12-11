@@ -4,12 +4,10 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   selector: 'ife-brand',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <path d="M37.7 16.2A15.7 15.7 0 1 0 29.8 38.6l-2.6-4.1a10.9 10.9 0 1 1 6.1-15.8z" fill="currentColor"/>
-      <path d="M9 33.9 42 13.2l-7.5 18.5-3.8-7-13.9 8.6z" fill="currentColor"/>
-      <path d="m31 35.9 7.8-2.5-4 5.2z" fill="currentColor" opacity=".66"/>
+    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <path d="M6 22 17 10h17L23 22H6ZM6 30l6-6h9l-6 6H6ZM27 22l7-8v8l-7 8v-8Z" fill="currentColor" />
     </svg>
-    <span>Open<span>IFE</span></span>
+    <span>OpenIFE</span>
   `,
   styleUrl: './brand.scss',
 })

@@ -1,12 +1,9 @@
-<section class="ife-map-frame" [attr.aria-label]="prefs.text('Mapa de vuelo', 'Flight map')">
-  <div #map class="map-canvas" data-testid="flight-map"></div>
-  @if (!ready()) {
-    <p class="map-notice" role="status">
-      {{ unavailable() ? prefs.text('Mapa no disponible en este dispositivo.', 'The map is unavailable on this device.') : prefs.text('Cargando mapa interactivo…', 'Loading the interactive map…') }}
-    </p>
-  } @else {
+<section class="ife-map-frame" [class.is-preview]="preview()"
+  [attr.aria-label]="preview() ? null : prefs.text('Mapa de vuelo', 'Flight map')"
+  [attr.aria-hidden]="preview() ? 'true' : null">
+  @if (!preview()) {
     <div class="map-toolbar">
-      <div class="map-tools">
+      @if (ready()) {
         <button type="button" class="map-button map-view-toggle" (click)="toggleProjection()">
           {{ globe() ? prefs.text('Plano 2D', '2D map') : prefs.text('Globo 3D', '3D globe') }}
         </button>
@@ -14,14 +11,27 @@
           <button type="button" class="map-button" (click)="center()">{{ prefs.text('Centrar vuelo', 'Center flight') }}</button>
         }
         <button type="button" class="map-button" (click)="world()">{{ prefs.text('Vista mundial', 'World view') }}</button>
+      }
+    </div>
+  }
+  <div class="map-viewport">
+    <div #map class="map-canvas" data-testid="flight-map"></div>
+    @if (!ready() && !preview()) {
+      <p class="map-notice" role="status">
+        {{ unavailable() ? prefs.text('Mapa no disponible en este dispositivo.', 'The map is unavailable on this device.') : prefs.text('Cargando mapa…', 'Loading map…') }}
+      </p>
+    }
+    @if (ready() && !preview()) {
+      <div class="map-zoom" role="group" [attr.aria-label]="prefs.text('Zoom del mapa', 'Map zoom')">
+        <button class="map-button" type="button" (click)="zoom(1)" [attr.aria-label]="prefs.text('Acercar', 'Zoom in')">+</button>
+        <button class="map-button" type="button" (click)="zoom(-1)" [attr.aria-label]="prefs.text('Alejar', 'Zoom out')">−</button>
       </div>
-    </div>
-
-    <div class="map-zoom" [attr.aria-label]="prefs.text('Zoom del mapa', 'Map zoom')">
-      <button class="map-button" type="button" (click)="zoom(1)" [attr.aria-label]="prefs.text('Acercar', 'Zoom in')">+</button>
-      <button class="map-button" type="button" (click)="zoom(-1)" [attr.aria-label]="prefs.text('Alejar', 'Zoom out')">−</button>
-    </div>
-
+    }
+    @if (ready() && preview()) {
+      <small class="map-preview-credit">{{ satellite() ? 'NASA Earth Observatory · Natural Earth' : 'Natural Earth' }}</small>
+    }
+  </div>
+  @if (ready() && !preview()) {
     <div class="map-caption">
       @if (data.flight(); as current) {
         <div class="map-legend">

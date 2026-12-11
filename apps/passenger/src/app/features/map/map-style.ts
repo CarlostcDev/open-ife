@@ -1,4 +1,4 @@
-import type { Feature, FeatureCollection, Geometry, MultiLineString } from 'geojson';
+import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
 import { feature } from 'topojson-client';
 import type { GeometryCollection, Topology } from 'topojson-specification';
@@ -12,60 +12,43 @@ const topology = world as unknown as Topology<{ countries: GeometryCollection }>
 const land = feature(topology, topology.objects.countries);
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const radians = Math.PI / 180;
-const graticule: MultiLineString = {
-  type: 'MultiLineString',
-  coordinates: [
-    ...Array.from({ length: 12 }, (_, line) =>
-      Array.from({ length: 33 }, (_, point) => [-180 + 30 * line, -80 + 5 * point]),
-    ),
-    ...Array.from({ length: 11 }, (_, line) =>
-      Array.from({ length: 73 }, (_, point) => [-180 + 5 * point, -75 + 15 * line]),
-    ),
-  ],
-};
-
 export const worldStyle: StyleSpecification = {
   version: 8,
   sky: {
-    'sky-color': '#151727',
-    'horizon-color': '#788ba6',
-    'fog-color': '#667e98',
+    'sky-color': '#101114',
+    'horizon-color': '#666962',
+    'fog-color': '#363931',
     'sky-horizon-blend': 0.55,
     'horizon-fog-blend': 0.75,
     'fog-ground-blend': 0.68,
-    'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.86, 4, 0],
+    'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.72, 4, 0],
   },
   sources: {
     land: { type: 'geojson', data: land },
-    grid: { type: 'geojson', data: graticule },
     flight: { type: 'geojson', data: empty },
   },
   layers: [
-    { id: 'ocean', type: 'background', paint: { 'background-color': '#15263a' } },
-    { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#555956' } },
+    { id: 'ocean', type: 'background', paint: { 'background-color': '#242622' } },
+    { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#42514a' } },
     {
       id: 'borders', type: 'line', source: 'land',
-      paint: { 'line-color': '#fff7ec', 'line-width': 0.65, 'line-opacity': 0.23 },
-    },
-    {
-      id: 'grid', type: 'line', source: 'grid',
-      paint: { 'line-color': '#afb9c5', 'line-width': 0.8, 'line-opacity': 0.15 },
+      paint: { 'line-color': '#f6f6f3', 'line-width': 0.7, 'line-opacity': 0.18 },
     },
     {
       id: 'route-shadow', type: 'line', source: 'flight', filter: ['==', ['get', 'kind'], 'route'],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#14121b', 'line-width': 6, 'line-opacity': 0.75 },
+      paint: { 'line-color': '#101114', 'line-width': 6, 'line-opacity': 0.9 },
     },
     {
       id: 'route', type: 'line', source: 'flight', filter: ['==', ['get', 'kind'], 'route'],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#ffbd79', 'line-width': 2.8 },
+      paint: { 'line-color': '#d9ff22', 'line-width': 3 },
     },
     {
       id: 'airports', type: 'circle', source: 'flight', filter: ['==', ['get', 'kind'], 'airport'],
       paint: {
-        'circle-radius': 5.5, 'circle-color': '#ffbd79',
-        'circle-stroke-width': 2.5, 'circle-stroke-color': '#160f15',
+        'circle-radius': 5.5, 'circle-color': '#d9ff22',
+        'circle-stroke-width': 2, 'circle-stroke-color': '#101114',
       },
     },
   ],

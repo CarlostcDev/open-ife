@@ -1,12 +1,9 @@
 <section class="fleet-panel" aria-labelledby="fleet-section-title">
   <header class="fleet-heading">
-    <span class="console-glyph"><ife-icon [name]="settings().icon" /></span>
-    <div>
-      <h2 id="fleet-section-title">{{ settings().title }}</h2>
-      @if (!loading()) {
-        <p>{{ records().length }} {{ records().length === 1 ? 'registro' : 'registros' }}</p>
-      }
-    </div>
+    <h2 id="fleet-section-title">{{ settings().title }}</h2>
+    @if (!loading()) {
+      <p>{{ records().length }} {{ records().length === 1 ? 'registro' : 'registros' }}</p>
+    }
     @if (!editing()) {
       <button #addButton type="button" class="console-button console-button--primary fleet-create" (click)="edit()">
         <ife-icon name="plus" /> Crear registro
@@ -64,11 +61,8 @@
       @for (record of records(); track record['id']) {
         <li class="fleet-row">
           <div class="fleet-row-label">
-            <span class="fleet-row-icon"><ife-icon [name]="settings().icon" /></span>
-            <div>
-              <strong>{{ label(record) }}</strong>
-              <small>{{ record['id'] }}</small>
-            </div>
+            <strong>{{ label(record) }}</strong>
+            <small>{{ record['id'] }}</small>
           </div>
           @if (details(record); as metadata) { <span class="fleet-details">{{ metadata }}</span> }
           <div class="fleet-row-actions">

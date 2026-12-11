@@ -17,7 +17,6 @@ interface Field {
 const definition = {
   flights: {
     title: 'Vuelos',
-    icon: 'plane',
     schema: flightDefinitionSchema,
     fields: [
       ['flightNumber', 'Número de vuelo', 'text'], ['origin', 'Origen', 'text'],
@@ -31,7 +30,6 @@ const definition = {
   },
   catalog: {
     title: 'Catálogo',
-    icon: 'film',
     schema: catalogItemSchema,
     fields: [
       ['title', 'Título', 'text'], ['description', 'Descripción', 'text'],
@@ -44,7 +42,6 @@ const definition = {
   },
   menu: {
     title: 'Carta',
-    icon: 'utensils',
     schema: menuItemSchema,
     fields: [
       ['name', 'Nombre', 'text'], ['description', 'Descripción', 'text'], ['price', 'Precio en euros', 'number'],

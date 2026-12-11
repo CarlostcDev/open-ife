@@ -22,7 +22,7 @@ export class PassengerDashboardComponent {
   protected readonly modal = signal<'assistance' | 'settings' | null>(null);
   protected readonly sections = [
     { url: '/', es: 'Inicio', en: 'Home', icon: 'home' },
-    { url: '/cinema', es: 'Explorar', en: 'Cinema', icon: 'film' },
+    { url: '/cinema', es: 'Cine', en: 'Cinema', icon: 'film' },
     { url: '/flight', es: 'Vuelo', en: 'Flight', icon: 'globe' },
     { url: '/menu', es: 'Carta', en: 'Menu', icon: 'utensils' },
     { url: '/connect', es: 'Conectar', en: 'Connect', icon: 'chat' },

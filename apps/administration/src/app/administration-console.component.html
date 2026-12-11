@@ -9,7 +9,6 @@
         <button type="button" class="workspace-link" [attr.aria-pressed]="tab() === section.key" (click)="tab.set(section.key)">
           <ife-icon [name]="section.icon" />
           <span>{{ section.name }}</span>
-          <ife-icon class="workspace-chevron" name="chevron-right" />
         </button>
       }
     </nav>

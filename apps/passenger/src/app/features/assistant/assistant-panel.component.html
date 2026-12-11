@@ -3,19 +3,19 @@
     <span class="assistant-symbol" aria-hidden="true"><ife-icon name="sparkles" /></span>
     <div>
       <h2>Aether</h2>
-      <p>{{ api.demo() ? prefs.text('Asistente de demostración', 'Demo assistant') : prefs.text('Asistente de vuelo', 'Flight assistant') }}</p>
+      <p>{{ prefs.text('Asistente de vuelo', 'Flight assistant') }}</p>
     </div>
   </header>
-  <div class="chat-log" role="log">
+  <div class="chat-log" role="log" [attr.aria-label]="prefs.text('Conversación con Aether', 'Conversation with Aether')">
     @for (message of messages(); track $index) { <p [class.user]="message.author === 'user'">{{ message.text }}</p> }
   </div>
   <form (ngSubmit)="ask(question)" class="ask-form">
     <input [(ngModel)]="question" name="question" required maxlength="600" [placeholder]="prefs.text('Pregunta a Aether', 'Ask Aether')" [attr.aria-label]="prefs.text('Pregunta a Aether', 'Ask Aether')" />
     <button type="submit" class="primary" [disabled]="loading() || !question.trim()" [attr.aria-label]="prefs.text('Enviar pregunta', 'Send question')">
-      @if (loading()) { <span aria-hidden="true">···</span> } @else { <ife-icon name="send" /> }
+      <ife-icon [name]="loading() ? 'activity' : 'send'" />
     </button>
   </form>
-  <div class="suggestions">
+  <div class="suggestions" role="group" [attr.aria-label]="prefs.text('Preguntas sugeridas', 'Suggested questions')">
     <button type="button" class="ghost" [disabled]="loading()" (click)="ask(prefs.text('¿Cuándo aterrizamos?', 'When do we land?'))">{{ prefs.text('Hora de llegada', 'Arrival time') }}</button>
     <button type="button" class="ghost" [disabled]="loading()" (click)="ask(prefs.text('¿Qué puedo visitar en el destino?', 'What can I visit at the destination?'))">{{ prefs.text('Guía del destino', 'Destination guide') }}</button>
   </div>

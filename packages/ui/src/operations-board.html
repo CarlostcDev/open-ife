@@ -20,26 +20,25 @@
   <div class="columns">
     <section class="queue" aria-labelledby="orders-title">
       <header class="queue-heading">
-        <span class="console-glyph"><ife-icon name="utensils" /></span>
+        <ife-icon name="utensils" />
         <div>
           <h3 id="orders-title">Pedidos</h3>
-          <p>{{ activeOrders().length }} en curso</p>
+          <p>En curso</p>
         </div>
+        <strong class="queue-count">{{ activeOrders().length }}</strong>
       </header>
       <div class="queue-content">
         @for (order of visibleOrders(); track order.id) {
           <article class="ticket">
-            <header class="ticket-heading">
-              <div class="seat"><span>Asiento</span><strong>{{ order.seat }}</strong></div>
-              <span class="ticket-status" [attr.data-status]="order.status">{{ orderLabels[order.status] }}</span>
-            </header>
-            <ul class="ticket-lines">
-              @for (line of order.lines; track line.productId) { <li><span>{{ line.quantity }}×</span> {{ line.name }}</li> }
-            </ul>
+            <div class="seat"><span>Asiento</span><strong>{{ order.seat }}</strong></div>
             <div class="ticket-meta">
+              <span class="ticket-status" [attr.data-status]="order.status">{{ orderLabels[order.status] }}</span>
               <time [attr.datetime]="order.createdAt">{{ order.createdAt | date:'HH:mm' }}</time>
               <strong>{{ order.total | currency:'EUR' }}</strong>
             </div>
+            <ul class="ticket-lines">
+              @for (line of order.lines; track line.productId) { <li><span>{{ line.quantity }}×</span> {{ line.name }}</li> }
+            </ul>
             @if (writable() && order.status === 'pending') {
               <div class="ticket-actions">
                 <button type="button" class="console-button console-button--primary" [disabled]="busy()" (click)="update('orders', order.id, 'accepted')">Aceptar pedido</button>
@@ -54,27 +53,26 @@
           </article>
         } @empty {
           @if (!loading()) {
-            <div class="empty-state"><ife-icon name="utensils" /><p>{{ showClosed() ? 'No hay pedidos registrados.' : 'No hay pedidos pendientes.' }}</p></div>
+            <div class="empty-state"><p>{{ showClosed() ? 'No hay pedidos registrados.' : 'No hay pedidos pendientes.' }}</p></div>
           }
         }
       </div>
     </section>
     <section class="queue" aria-labelledby="assistance-title">
       <header class="queue-heading">
-        <span class="console-glyph"><ife-icon name="bell" /></span>
+        <ife-icon name="bell" />
         <div>
           <h3 id="assistance-title">Asistencia</h3>
-          <p>{{ activeAssistance().length }} en curso</p>
+          <p>En curso</p>
         </div>
+        <strong class="queue-count">{{ activeAssistance().length }}</strong>
       </header>
       <div class="queue-content">
         @for (request of visibleAssistance(); track request.id) {
           <article class="ticket">
-            <header class="ticket-heading">
-              <div class="seat"><span>Asiento</span><strong>{{ request.seat }}</strong></div>
-              <span class="ticket-status" [attr.data-status]="request.status">{{ assistanceLabels[request.status] }}</span>
-            </header>
+            <div class="seat"><span>Asiento</span><strong>{{ request.seat }}</strong></div>
             <div class="ticket-meta">
+              <span class="ticket-status" [attr.data-status]="request.status">{{ assistanceLabels[request.status] }}</span>
               <span class="ticket-category" [attr.data-category]="request.category">{{ categories[request.category] }}</span>
               <time [attr.datetime]="request.createdAt">{{ request.createdAt | date:'HH:mm' }}</time>
             </div>
@@ -91,7 +89,7 @@
           </article>
         } @empty {
           @if (!loading()) {
-            <div class="empty-state"><ife-icon name="bell" /><p>{{ showClosed() ? 'No hay solicitudes registradas.' : 'No hay solicitudes pendientes.' }}</p></div>
+            <div class="empty-state"><p>{{ showClosed() ? 'No hay solicitudes registradas.' : 'No hay solicitudes pendientes.' }}</p></div>
           }
         }
       </div>

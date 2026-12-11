@@ -1,54 +1,63 @@
 <section class="content-page cinema-page" aria-labelledby="cinema-title">
-  <div class="cinema-toolbar">
-    <header class="page-intro">
-      <h1 id="cinema-title">{{ prefs.text('Cine a bordo', 'In-flight cinema') }}</h1>
-    </header>
+  <header class="cinema-toolbar">
+    <h1 id="cinema-title">{{ prefs.text('Cine a bordo', 'In-flight cinema') }}</h1>
     <label class="film-filter">
-      {{ prefs.text('Buscar título, género o autor', 'Search by title, genre or creator') }}
-      <input #query type="search" [value]="filter()" (input)="filter.set(query.value)" />
+      <span>{{ prefs.text('Buscar películas', 'Search films') }}</span>
+      <input
+        #query
+        type="search"
+        [placeholder]="prefs.text('Título, género o autor', 'Title, genre or creator')"
+        [value]="filter()"
+        (input)="filter.set(query.value)"
+      />
     </label>
-  </div>
-  <div class="film-collection">
-    @for (film of films(); track film.id) {
+  </header>
+
+  <div class="film-program">
+    @for (film of films(); track film.id; let isFirst = $first) {
       @let localArt = localArtwork(film);
       @let poster = film.posterUrl ?? localArt?.imageUrl;
       @let action = position(film) > 10 ? prefs.text('Reanudar', 'Resume') : prefs.text('Reproducir', 'Play');
-      <article class="film">
-        <div class="film-art">
-          @if (poster) {
-            <img [src]="poster" alt="" loading="lazy" />
-          } @else {
-            <div class="film-placeholder" aria-hidden="true"><ife-icon name="film" /></div>
-          }
-        </div>
+      <article class="film" [class.film--feature]="isFirst">
         <div class="film-details">
-          <div class="film-meta">{{ film.genre }} <span aria-hidden="true">·</span> {{ film.year }} <span aria-hidden="true">·</span> {{ film.durationMinutes }} min</div>
-          <h2>{{ film.title }}</h2>
-          <p>{{ film.description }}</p>
+          <div>
+            <p class="film-meta">{{ film.genre }} · {{ film.year }} · {{ film.durationMinutes }} min</p>
+            <h2>{{ film.title }}</h2>
+            <p class="film-description">{{ film.description }}</p>
+          </div>
           <div class="film-action">
-            <button type="button" class="primary" [attr.aria-label]="action + ' ' + film.title" (click)="selected.set(film)">
+            <button type="button" class="play-film" [attr.aria-label]="action + ' ' + film.title" (click)="selected.set(film)">
               <ife-icon name="play" />
               {{ action }}
             </button>
-            <p class="film-credit">
-              {{ film.creator }} · <a [href]="film.licenseUrl" target="_blank" rel="noopener noreferrer">{{ film.license }}</a>
-              @if (localArt) {
-                <a class="image-credit" [href]="localArt.sourceUrl" target="_blank" rel="noopener noreferrer">
-                  {{ prefs.text('Fotograma encuadrado de', 'Framed still by') }} {{ localArt.credit }} · CC BY 3.0
-                </a>
-              }
-            </p>
           </div>
+          <p class="film-credit">
+            {{ film.creator }} · <a [href]="film.licenseUrl" target="_blank" rel="noopener noreferrer">{{ film.license }}</a>
+            @if (localArt) {
+              <a class="image-credit" [href]="localArt.sourceUrl" target="_blank" rel="noopener noreferrer">
+                {{ prefs.text('Fotograma encuadrado de', 'Framed still by') }} {{ localArt.credit }} · CC BY 3.0
+              </a>
+            }
+          </p>
+        </div>
+        <div class="film-art" aria-hidden="true">
+          @if (poster) {
+            <img [src]="poster" alt="" [attr.loading]="isFirst ? 'eager' : 'lazy'" />
+          } @else {
+            <ife-icon name="film" />
+          }
         </div>
       </article>
     } @empty {
-      <p class="empty">{{ prefs.text('No hay títulos disponibles.', 'No titles available.') }}</p>
+      <p class="empty" role="status">
+        {{ filter().trim() ? prefs.text('Sin resultados.', 'No results.') : prefs.text('No hay títulos disponibles.', 'No titles available.') }}
+      </p>
     }
   </div>
 </section>
 @if (selected(); as film) {
-  <ife-dialog [title]="film.title" (closed)="selected.set(null)">
+  <ife-dialog class="playback-dialog" [title]="film.title" (closed)="selected.set(null)">
     <ife-film-player [film]="film" />
-    <p>{{ film.creator }} · <a [href]="film.sourceUrl" target="_blank" rel="noopener noreferrer">{{ prefs.text('Obra original y créditos', 'Original film and credits') }}</a></p>
+    <p class="playback-credit">{{ film.creator }} · <a [href]="film.sourceUrl" target="_blank" rel="noopener noreferrer">{{ prefs.text('Obra original y créditos', 'Original film and credits') }}</a></p>
   </ife-dialog>
 }

@@ -1,14 +1,18 @@
 :host {
   display: inline-flex;
   align-items: center;
-  gap: .45rem;
-  color: var(--ife-text, #fff7ec);
+  gap: .62rem;
+  color: var(--ife-brand-text, var(--ife-text));
   white-space: nowrap;
-  font-family: var(--ife-font, system-ui);
-  font-size: var(--ife-brand-size, 1.38rem);
-  font-weight: 800;
-  letter-spacing: -.08em;
+  font-size: var(--ife-brand-size, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -.045em;
   line-height: 1;
 }
-svg { flex: 0 0 auto; width: 1.7em; color: var(--ife-accent, #ffb96a); }
-span span { color: var(--ife-accent, #ffb96a); letter-spacing: -.055em; }
+svg {
+  flex: 0 0 auto;
+  width: 1.75em;
+  height: 1.75em;
+  color: var(--ife-highlight);
+  background: var(--ife-ink);
+}

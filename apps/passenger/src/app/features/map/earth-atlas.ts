@@ -16,9 +16,9 @@ export const earthLayer: RasterLayerSpecification = {
   type: 'raster',
   source: 'earth',
   paint: {
-    'raster-brightness-max': 0.78,
-    'raster-saturation': -0.22,
-    'raster-contrast': 0.06,
+    'raster-brightness-max': 0.86,
+    'raster-saturation': -0.08,
+    'raster-contrast': 0.04,
     'raster-fade-duration': 0,
   },
 };

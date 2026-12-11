@@ -1,12 +1,18 @@
 <section class="content-page connect" aria-labelledby="connect-title">
   <header class="connect-heading">
-    <div class="page-intro">
+    <div class="connect-title">
       <h1 id="connect-title">{{ text('Conectar', 'Connect') }}</h1>
+      <p class="status" role="status" [class.ready]="conversation.signalingStatus() === 'ready'">
+        <ife-icon name="wifi" />
+        {{ status() }}
+      </p>
     </div>
-    <p class="status" role="status" [class.ready]="conversation.signalingStatus() === 'ready'">
-      <span class="status-dot" aria-hidden="true"></span>
-      {{ status() }}
-    </p>
+    @if (conversation.ownSeat(); as own) {
+      <div class="seat-board">
+        <span>{{ text('Tu asiento', 'Your seat') }}</span>
+        <strong>{{ own }}</strong>
+      </div>
+    }
   </header>
 
   @if (conversation.notice(); as currentNotice) {
@@ -14,20 +20,20 @@
   }
 
   @if (conversation.active(); as active) {
-    <div class="card">
-      <div class="peer-header">
+    <section class="conversation" aria-labelledby="peer-title">
+      <header class="peer-header">
         <div>
-          <p class="eyebrow">{{ kind(active.kind) }}</p>
-          <h2>{{ text('Asiento', 'Seat') }} {{ active.seat }}</h2>
+          <p>{{ kind(active.kind) }}</p>
+          <h2 id="peer-title">{{ text('Asiento', 'Seat') }} {{ active.seat }}</h2>
         </div>
         @if (active.phase === 'negotiating' || active.phase === 'connected') {
           <button type="button" class="ghost" (click)="leave()">{{ text('Finalizar', 'End conversation') }}</button>
         }
-      </div>
+      </header>
 
       @switch (active.phase) {
         @case ('incoming') {
-          <p>{{ text('Invitación entrante. Acepta para iniciar la conversación.', 'Incoming invitation. Accept to start the conversation.') }}</p>
+          <p>{{ text('Invitación entrante', 'Incoming invitation') }}</p>
           @if (active.kind !== 'chat') {
             <p>{{ text('Al aceptar se solicitará acceso al micrófono y, para vídeo, a la cámara.', 'Accepting will request access to the microphone and the camera for video.') }}</p>
           }
@@ -102,25 +108,19 @@
           </div>
         </form>
       }
-    </div>
+    </section>
   } @else {
-    <div class="card invitation">
+    <section class="invitation" aria-labelledby="invite-title">
       <div class="invite-intro">
-        <div class="connect-symbol" aria-hidden="true"><ife-icon name="chat" /></div>
-        <div>
-          <h2>{{ text('Invita a otro pasajero', 'Invite another passenger') }}</h2>
-          @if (conversation.ownSeat(); as own) {
-            <p class="own-seat">{{ text('Tu asiento', 'Your seat') }} <strong>{{ own }}</strong></p>
-          }
-        </div>
+        <h2 id="invite-title">{{ text('Invita a otro pasajero', 'Invite another passenger') }}</h2>
+        @if (conversation.signalingStatus() === 'replaced') {
+          <button type="button" class="ghost" (click)="conversation.reconnect()">{{ text('Volver a conectar', 'Reconnect') }}</button>
+        }
       </div>
-      @if (conversation.signalingStatus() === 'replaced') {
-        <button type="button" class="ghost" (click)="conversation.reconnect()">{{ text('Volver a conectar', 'Reconnect') }}</button>
-      }
       <form class="invite-form" (ngSubmit)="invite('chat')">
         <label for="recipient">{{ text('Asiento de destino', 'Recipient seat') }}</label>
-        <input id="recipient" name="recipient" maxlength="3" placeholder="14B" [(ngModel)]="recipient" autocomplete="off" />
-        <div class="actions">
+        <input id="recipient" name="recipient" maxlength="3" placeholder="14B" [(ngModel)]="recipient" autocomplete="off" autocapitalize="characters" />
+        <div class="invite-actions">
           <button class="primary" type="submit" [disabled]="conversation.signalingStatus() !== 'ready'">
             <ife-icon name="chat" /> {{ text('Invitar al chat', 'Invite to chat') }}
           </button>
@@ -132,6 +132,6 @@
           </button>
         </div>
       </form>
-    </div>
+    </section>
   }
 </section>

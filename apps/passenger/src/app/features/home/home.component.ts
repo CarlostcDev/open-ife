@@ -5,10 +5,11 @@ import { IfeIcon } from '../../../../../../packages/ui/src/icon';
 import { CabinData } from '../../core/services/cabin-data';
 import { Preferences } from '../../core/services/preferences';
 import { AssistantPanelComponent } from '../assistant/assistant-panel.component';
+import { FlightMapComponent } from '../map/flight-map.component';
 
 @Component({
   selector: 'ife-home',
-  imports: [RouterLink, AssistantPanelComponent, IfeIcon],
+  imports: [RouterLink, AssistantPanelComponent, IfeIcon, FlightMapComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,8 +19,8 @@ export class HomeComponent {
   protected readonly data = inject(CabinData);
   protected readonly prefs = inject(Preferences);
   protected readonly services = [
-    { url: '/cinema', icon: 'film', es: 'Entretenimiento', en: 'Entertainment', detailEs: 'Películas para el trayecto', detailEn: 'Films for the flight' },
-    { url: '/menu', icon: 'utensils', es: 'Carta a bordo', en: 'Cabin menu', detailEs: 'Comida y bebida en tu asiento', detailEn: 'Food and drinks at your seat' },
-    { url: '/connect', icon: 'chat', es: 'Conecta', en: 'Connect', detailEs: 'Mensajes y llamadas entre asientos', detailEn: 'Messages and calls between seats' },
+    { url: '/cinema', icon: 'film', es: 'Ver películas', en: 'Watch films' },
+    { url: '/menu', icon: 'utensils', es: 'Pedir comida', en: 'Order food' },
+    { url: '/connect', icon: 'chat', es: 'Conectar', en: 'Chat and calls' },
   ] as const;
 }

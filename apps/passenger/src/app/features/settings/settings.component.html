@@ -1,32 +1,45 @@
 <ife-dialog [title]="prefs.text('Preferencias', 'Preferences')" (closed)="closed.emit()">
   <div class="settings-fields">
-    <label class="setting-row">{{ prefs.text('Idioma', 'Language') }}
-      <select [ngModel]="prefs.value().language" (ngModelChange)="prefs.update('language', $event)">
-        <option value="ES">Español</option>
-        <option value="EN">English</option>
-      </select>
-    </label>
-    <div class="setting-row">
-      <label for="cabin-brightness">{{ prefs.text('Brillo', 'Brightness') }} <span>{{ prefs.value().brightness }} %</span></label>
-      <input id="cabin-brightness" type="range" min="45" max="100" [ngModel]="prefs.value().brightness" (ngModelChange)="prefs.update('brightness', $event)" />
+    <div class="setting-groups">
+      <fieldset>
+        <legend>{{ prefs.text('Pantalla y sonido', 'Display and sound') }}</legend>
+        <div class="select-row">
+          <label for="cabin-language">{{ prefs.text('Idioma', 'Language') }}</label>
+          <select id="cabin-language" [ngModel]="prefs.value().language" (ngModelChange)="prefs.update('language', $event)">
+            <option value="ES">Español</option>
+            <option value="EN">English</option>
+          </select>
+        </div>
+        <div class="range-row">
+          <label for="cabin-brightness">{{ prefs.text('Brillo', 'Brightness') }}</label>
+          <span aria-hidden="true">{{ prefs.value().brightness }} %</span>
+          <input id="cabin-brightness" type="range" min="45" max="100" [ngModel]="prefs.value().brightness" (ngModelChange)="prefs.update('brightness', $event)" />
+        </div>
+        <div class="range-row">
+          <label for="cabin-volume">{{ prefs.text('Volumen', 'Volume') }}</label>
+          <span aria-hidden="true">{{ prefs.value().volume }} %</span>
+          <input id="cabin-volume" type="range" min="0" max="100" [ngModel]="prefs.value().volume" (ngModelChange)="prefs.update('volume', $event)" />
+        </div>
+      </fieldset>
+      <fieldset class="accessibility">
+        <legend>{{ prefs.text('Accesibilidad', 'Accessibility') }}</legend>
+        <label class="toggle">{{ prefs.text('Subtítulos', 'Captions') }} <input type="checkbox" [ngModel]="prefs.value().captions" (ngModelChange)="prefs.update('captions', $event)" /></label>
+        <label class="toggle">{{ prefs.text('Alto contraste', 'High contrast') }} <input type="checkbox" [ngModel]="prefs.value().contrast" (ngModelChange)="prefs.update('contrast', $event)" /></label>
+        <label class="toggle">{{ prefs.text('Texto grande', 'Large text') }} <input type="checkbox" [ngModel]="prefs.value().largeText" (ngModelChange)="prefs.update('largeText', $event)" /></label>
+        <label class="toggle">{{ prefs.text('Reducir movimiento', 'Reduce motion') }} <input type="checkbox" [ngModel]="prefs.value().reducedMotion" (ngModelChange)="prefs.update('reducedMotion', $event)" /></label>
+      </fieldset>
     </div>
-    <div class="setting-row">
-      <label for="cabin-volume">{{ prefs.text('Volumen', 'Volume') }} <span>{{ prefs.value().volume }} %</span></label>
-      <input id="cabin-volume" type="range" min="0" max="100" [ngModel]="prefs.value().volume" (ngModelChange)="prefs.update('volume', $event)" />
-    </div>
-    <label class="setting-row">{{ prefs.text('Subtítulos', 'Captions') }} <input type="checkbox" [ngModel]="prefs.value().captions" (ngModelChange)="prefs.update('captions', $event)" /></label>
-    <label class="setting-row">{{ prefs.text('Alto contraste', 'High contrast') }} <input type="checkbox" [ngModel]="prefs.value().contrast" (ngModelChange)="prefs.update('contrast', $event)" /></label>
-    <label class="setting-row">{{ prefs.text('Texto grande', 'Large text') }} <input type="checkbox" [ngModel]="prefs.value().largeText" (ngModelChange)="prefs.update('largeText', $event)" /></label>
-    <label class="setting-row">{{ prefs.text('Reducir movimiento', 'Reduce motion') }} <input type="checkbox" [ngModel]="prefs.value().reducedMotion" (ngModelChange)="prefs.update('reducedMotion', $event)" /></label>
     @if (api.demo()) {
-      <label class="setting-row">{{ prefs.text('Asiento de demostración', 'Demo seat') }}
-        <select [ngModel]="api.identity()?.seat" (ngModelChange)="changeSeat($event)" [disabled]="busy()">
-          <option value="14A">14A · Ana</option><option value="14B">14B · Bruno</option>
+      <div class="demo-seat">
+        <label for="demo-seat">{{ prefs.text('Asiento de demostración', 'Demo seat') }}</label>
+        <select id="demo-seat" [ngModel]="api.identity()?.seat" (ngModelChange)="changeSeat($event)" [disabled]="busy()">
+          <option value="14A">14A · Ana</option>
+          <option value="14B">14B · Bruno</option>
         </select>
-      </label>
+      </div>
     } @else {
-      <button class="ghost" (click)="api.signOut()">{{ prefs.text('Cerrar sesión', 'Sign out') }}</button>
+      <button class="ghost" type="button" (click)="api.signOut()">{{ prefs.text('Cerrar sesión', 'Sign out') }}</button>
     }
-    @if (error()) { <p role="alert">{{ error() }}</p> }
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
   </div>
 </ife-dialog>

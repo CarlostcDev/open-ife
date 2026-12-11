@@ -1,54 +1,50 @@
 @use '../../../packages/ui/src/foundation';
-@import '@fontsource/playfair-display/latin-600-italic.css';
 
-html { scroll-padding-bottom: 5.5rem; }
-
+html { scroll-padding-block: 4.65rem; }
 .primary, .ghost {
   display: inline-flex;
   min-height: var(--ife-touch);
   justify-content: center;
   align-items: center;
   gap: .55rem;
-  padding: .55rem 1rem;
-  border: 1px solid transparent;
-  border-radius: .65rem;
-  color: var(--ife-ink);
+  padding: .6rem 1rem;
+  border: 0;
+  border-radius: 0;
+  color: var(--ife-on-accent);
   background: var(--ife-accent);
-  font-weight: 800;
+  font-weight: 650;
   text-decoration: none;
-  transition: background-color .18s ease, border-color .18s ease;
 }
-.primary:hover:not(:disabled) { background: var(--ife-accent-soft); }
+.primary:hover:not(:disabled) { background: var(--ife-ink); color: var(--ife-surface); }
 .ghost {
-  border-color: var(--ife-line);
   background: var(--ife-raised);
   color: var(--ife-text);
 }
-.ghost:hover:not(:disabled) { border-color: var(--ife-accent); }
+.ghost:hover:not(:disabled) { background: #d7dad1; }
+.primary:disabled, .ghost:disabled { background: var(--ife-raised); color: var(--ife-muted); }
 
 .content-page { width: 100%; margin-inline: auto; }
-.page-intro { margin-block: .4rem 1.65rem; max-width: 62ch; }
+.page-intro { margin-block: 0 1.65rem; max-width: 64ch; }
 .page-intro h1 {
   margin: 0 0 .45rem;
-  font-size: clamp(2.15rem, 5vw, 4.1rem);
-  font-weight: 800;
-  line-height: 1.03;
-  letter-spacing: -.06em;
+  font-size: clamp(2.55rem, 5vw, 4.8rem);
+  font-weight: 650;
+  line-height: .99;
+  letter-spacing: -.04em;
 }
-.page-intro p { margin: .55rem 0 0; color: var(--ife-muted); line-height: 1.55; }
+.page-intro p { margin: .55rem 0 0; color: var(--ife-muted); line-height: 1.5; }
 .eyebrow {
-  color: var(--ife-accent-soft);
-  font: .76rem / 1.35 var(--ife-mono);
-  letter-spacing: .12em;
-  text-transform: uppercase;
+  color: var(--ife-muted);
+  font-size: .86rem;
+  font-weight: 650;
 }
 
 input:not([type='checkbox']):not([type='range']), select, textarea {
   min-height: var(--ife-touch);
-  border: 1px solid var(--ife-control-border);
-  border-radius: .65rem;
-  padding: .55rem .8rem;
-  background: var(--ife-bg);
+  border: 0;
+  border-radius: 0;
+  padding: .6rem .8rem;
+  background: var(--ife-raised);
   color: var(--ife-text);
 }
 input::placeholder, textarea::placeholder { color: var(--ife-muted); }

@@ -12,7 +12,7 @@ let nextDialog = 0;
         <h2 [id]="titleId">{{ title() }}</h2>
         <button type="button" aria-label="Cerrar / Close" (click)="dialog.close()"><ife-icon name="close" /></button>
       </header>
-      <ng-content />
+      <div class="dialog-body"><ng-content /></div>
     </dialog>
   `,
   styleUrl: './dialog.scss',

@@ -1,242 +1,126 @@
 :host { display: block; }
-.cabin-home {
-  display: grid;
-  gap: clamp(1.2rem, 2.5vw, 2.2rem);
-}
-.welcome-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 2.2fr) minmax(18.5rem, 1fr);
-  gap: clamp(.85rem, 1.65vw, 1.4rem);
-}
-.welcome-hero {
-  position: relative;
-  display: grid;
-  align-items: center;
-  isolation: isolate;
-  min-height: clamp(19rem, 31vw, 28rem);
-  border: 1px solid var(--ife-line);
-  border-radius: 1.25rem;
-  overflow: hidden;
-  background: #2a1e2b;
-}
-.horizon {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 57%;
-  filter: brightness(var(--cabin-brightness, 1));
-}
-.welcome-hero::after {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  content: '';
-  background:
-    linear-gradient(90deg, rgba(25, 16, 29, .89) 0%, rgba(26, 17, 29, .63) 38%, transparent 76%),
-    linear-gradient(0deg, rgba(25, 16, 29, .35), transparent 67%);
-}
-.welcome-copy { width: 100%; padding: clamp(1.25rem, 3.5vw, 3.5rem); }
-.welcome-label {
+.cabin-home { display: grid; gap: clamp(1.3rem, 2.8vw, 2.6rem); }
+.home-heading {
   display: flex;
-  align-items: center;
-  gap: .6rem;
-  margin: 0 0 .95rem;
-  color: #ffdbad;
-  font: .75rem / 1.4 var(--ife-mono);
-  letter-spacing: .13em;
-  text-transform: uppercase;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem;
 }
-.welcome-label span { width: 1.3rem; height: 1px; background: var(--ife-accent); }
-.welcome-copy h1 {
-  color: #fff7ec;
-  font-size: clamp(2.65rem, 5.1vw, 5.25rem);
-  font-weight: 800;
-  line-height: .96;
-  letter-spacing: -.072em;
+.home-heading h1 {
   margin: 0;
+  font-size: clamp(2.6rem, 5.3vw, 5rem);
+  font-weight: 650;
+  letter-spacing: -.04em;
+  line-height: .96;
 }
-.welcome-copy em {
-  color: #fbd3a4;
-  font-family: 'Playfair Display', Georgia, serif;
-  font-weight: 600;
-  letter-spacing: -.053em;
+.home-heading span { font-size: 1rem; font-weight: 650; color: var(--ife-muted); }
+.flight-board {
+  display: grid;
+  grid-template-columns: minmax(20rem, .84fr) minmax(0, 1.3fr);
+  min-height: 23rem;
+  background: var(--ife-ink);
 }
-.greeting {
-  color: #f5e5e8;
-  margin: 1rem 0 1.22rem;
-  max-width: 42ch;
-  line-height: 1.55;
-}
-.welcome-cta { margin-top: .18rem; }
-.journey-card {
+.flight-brief {
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  padding: clamp(1rem, 2.35vw, 1.9rem);
-  border: 1px solid var(--ife-line);
-  border-radius: 1.25rem;
-  background:
-    radial-gradient(ellipse at top right, rgba(131, 92, 130, .2), transparent 73%),
-    var(--ife-surface);
-}
-.journey-header {
-  display: flex;
+  align-items: stretch;
   justify-content: space-between;
-  align-items: start;
-  gap: .35rem;
-  margin-bottom: auto;
-}
-.journey-header h2 {
-  margin: .25rem 0 0;
-  font-size: clamp(1.1rem, 1.9vw, 1.62rem);
-  line-height: 1.16;
-  letter-spacing: -.045em;
-}
-.airports dt {
-  margin: 0;
-  color: var(--ife-muted);
-  font: .72rem / 1.4 var(--ife-mono);
-  letter-spacing: .09em;
-  text-transform: uppercase;
-}
-.journey-mark, .service-mark {
-  display: grid;
-  place-items: center;
-  width: 2.8rem;
-  height: 2.8rem;
-  flex: 0 0 auto;
-  border-radius: .68rem;
-  color: var(--ife-accent-soft);
-  background: color-mix(in srgb, var(--ife-accent) 12%, var(--ife-surface));
-}
-.airports {
-  display: flex;
-  justify-content: space-between;
-  gap: .8rem;
-  margin: 1.6rem 0 1.2rem;
-}
-.airports > :last-child { text-align: end; }
-.airports dd { margin: .2rem 0 0; }
-.airports strong {
-  display: block;
-  font-size: clamp(2rem, 3.2vw, 3.4rem);
-  font-weight: 800;
-  line-height: 1.03;
-  letter-spacing: -.065em;
-}
-.airports span {
-  display: block;
-  margin-top: .25rem;
-  color: var(--ife-muted);
-  font-size: .87rem;
-}
-.journey-progress {
-  display: grid;
-  gap: .62rem;
-  margin-bottom: 1.25rem;
-}
-.route-meter {
-  position: relative;
-  display: grid;
-  align-items: center;
-  min-height: 1.5rem;
-}
-.route-beacon {
-  position: absolute;
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  transform: translate(-50%, -50%);
-  border: 1px solid var(--ife-surface);
-  border-radius: 50%;
+  gap: 1.2rem;
+  padding: clamp(1.25rem, 2.7vw, 2.6rem);
   background: var(--ife-accent);
-  color: var(--ife-ink);
-  --ife-icon-size: .85rem;
+  color: var(--ife-on-accent);
 }
-.journey-progress progress, .waiting-track {
+.destination p { margin: 0 0 .45rem; font-weight: 600; }
+.destination h2 {
+  margin: 0;
+  font-size: clamp(2.4rem, 5.15vw, 5rem);
+  font-weight: 650;
+  letter-spacing: -.04em;
+  line-height: .94;
+  overflow-wrap: anywhere;
+}
+.flight-route { display: grid; gap: .65rem; }
+.route-codes {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .4rem;
+}
+.route-codes div { display: grid; gap: .1rem; min-width: 0; }
+.route-codes div:last-child { text-align: end; }
+.route-codes strong { font-size: 1.76rem; font-weight: 650; line-height: 1; letter-spacing: -.035em; }
+.route-codes span { font-size: .85rem; overflow-wrap: anywhere; }
+.route-codes ife-icon { transform: rotate(38deg); --ife-icon-size: 1.35rem; }
+progress {
   display: block;
   appearance: none;
   width: 100%;
-  height: .35rem;
+  height: .37rem;
   border: 0;
-  border-radius: 1rem;
-  overflow: hidden;
-  accent-color: var(--ife-accent);
-  background: var(--ife-control-border);
+  background: #71736b;
 }
-.journey-progress progress::-webkit-progress-bar { background: var(--ife-control-border); }
-.journey-progress progress::-webkit-progress-value { background: var(--ife-accent); }
-.journey-progress progress::-moz-progress-bar { background: var(--ife-accent); }
-.journey-progress > div:last-child {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: .5rem;
-  color: var(--ife-muted);
-  font-size: .86rem;
-}
-.journey-progress strong { font: .97rem var(--ife-mono); color: var(--ife-text); }
-.journey-link {
-  display: flex;
+progress::-webkit-progress-bar { background: transparent; }
+progress::-webkit-progress-value { background: var(--ife-ink); }
+progress::-moz-progress-bar { background: var(--ife-ink); }
+.arrival { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; font-size: .88rem; }
+.arrival strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.flight-link {
+  display: inline-flex;
   justify-content: space-between;
   align-items: center;
+  gap: .75rem;
+  width: fit-content;
   min-height: var(--ife-touch);
-  gap: .5rem;
-  border-top: 1px solid var(--ife-line);
-  padding-top: .45rem;
-  color: var(--ife-accent-soft);
+  padding: .6rem .9rem;
+  background: var(--ife-ink);
+  color: var(--ife-surface);
   text-decoration: none;
-  font-weight: 800;
+  font-weight: 650;
 }
-.journey-link:hover { text-decoration: underline; }
-.journey-waiting { color: var(--ife-muted); }
+.flight-link:hover { background: var(--ife-surface); color: var(--ife-ink); }
+.earth-window { min-width: 0; min-height: 18rem; position: relative; }
+.earth-window ife-flight-map { position: absolute; inset: 0; }
+
 .onboard h2 {
-  margin: 0 0 .7rem;
-  font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: -.045em;
+  margin: 0 0 .85rem;
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  font-weight: 650;
+  letter-spacing: -.04em;
 }
-.onboard-grid {
+.service-bar { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: .55rem; }
+.service-entry {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(.7rem, 1.6vw, 1.2rem);
-}
-.service-tile {
-  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: .8rem;
-  min-height: 5.9rem;
-  padding: .85rem clamp(.8rem, 1.6vw, 1.25rem);
-  border: 1px solid var(--ife-line);
-  border-radius: 1rem;
-  background: var(--ife-surface);
-  color: var(--ife-text);
+  gap: .7rem;
+  min-height: 5.2rem;
+  padding: .85rem clamp(.8rem, 1.8vw, 1.5rem);
+  font-size: clamp(1rem, 2vw, 1.45rem);
+  font-weight: 650;
+  letter-spacing: -.03em;
   text-decoration: none;
-  transition: background-color .18s ease, border-color .18s ease;
+  color: var(--ife-ink);
+  background: var(--ife-raised);
 }
-.service-tile:hover { border-color: var(--ife-control-border); background: var(--ife-raised); }
-.service-tile h3 { margin: 0; font-size: 1rem; font-weight: 800; }
-.service-tile p { margin: .2rem 0 0; color: var(--ife-muted); font-size: .82rem; line-height: 1.35; }
-.service-mark.film { background: #463346; color: #ffd1de; }
-.service-mark.utensils { background: #453628; color: #ffdaaa; }
-.service-mark.chat { background: #3a344f; color: #decff7; }
-.tile-arrow { color: var(--ife-muted); --ife-icon-size: 1rem; }
+.service-entry ife-icon:first-child { --ife-icon-size: 1.6rem; }
+.service-entry ife-icon:last-child { --ife-icon-size: 1.05rem; }
+.service-entry.featured { background: var(--ife-highlight); }
+.service-entry:hover { background: var(--ife-ink); color: white; }
 .home-assistant { min-width: 0; }
-@media (max-width: 850px) {
-  .welcome-layout { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-  .service-tile { gap: .55rem; }
-  .service-tile .tile-arrow { display: none; }
+
+@media (max-width: 1040px) {
+  .service-entry { padding-inline: .7rem; gap: .4rem; }
 }
-@media (max-width: 645px) {
-  .welcome-layout, .onboard-grid { grid-template-columns: 1fr; }
-  .welcome-hero { min-height: 19.25rem; }
-  .welcome-hero::after { background: linear-gradient(90deg, #19101ddf, #19101d69 78%); }
-  .horizon { object-position: 66% center; }
-  .service-tile .tile-arrow { display: inline-flex; }
+@media (max-width: 850px) {
+  .flight-board { grid-template-columns: minmax(16rem, .98fr) minmax(0, 1fr); }
+  .service-entry ife-icon:last-child { display: none; }
+  .service-entry { grid-template-columns: auto 1fr; }
+}
+@media (max-width: 670px) {
+  .flight-board { grid-template-columns: minmax(0, 1fr); }
+  .earth-window { min-height: 16.5rem; }
+  .service-bar { grid-template-columns: 1fr; }
+  .service-entry { grid-template-columns: auto 1fr auto; min-height: 3.85rem; }
+  .service-entry ife-icon:last-child { display: inline-flex; }
 }
