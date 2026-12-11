@@ -1,4 +1,10 @@
-import { bootstrapApplication } from '@angular/platform-browser';
-import { AdministrationConsoleComponent } from './app/administration-console.component';
+import { provideRouter } from '@angular/router';
+import { bootstrapOpenIfe } from '../../../packages/ui/src/bootstrap';
+import { Shell } from './shell';
 
-bootstrapApplication(AdministrationConsoleComponent);
+void bootstrapOpenIfe(Shell, 'admin', {
+  providers: [provideRouter([
+    { path: '', loadComponent: () => import('./app/administration-console.component').then((module) => module.AdministrationConsoleComponent) },
+    { path: '**', redirectTo: '' },
+  ])],
+});

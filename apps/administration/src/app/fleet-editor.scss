@@ -1,0 +1,11 @@
+header, footer, li { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+ul { padding: 0; list-style: none; }
+li { padding: .8rem 0; border-top: 1px solid #335360; }
+small { display: block; color: #b7c8cf; margin-top: .25rem; }
+form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1rem; }
+form label { display: grid; gap: .45rem; color: #b8dce2; }
+input, textarea, select, button { border: 1px solid #406a7c; border-radius: 6px; background: #102b3c; color: #effbfb; padding: .5rem .75rem; }
+input:not([type='checkbox']) { min-height: 44px; }
+input[type='checkbox'] { justify-self: start; width: 1.5rem; height: 1.5rem; }
+textarea { min-width: 0; }
+footer { grid-column: 1 / -1; justify-content: start; }

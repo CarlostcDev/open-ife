@@ -1,0 +1,4 @@
+<resources>
+    <string name="connection_unavailable">No se puede abrir OpenIFE.</string>
+    <string name="retry">Volver a intentar</string>
+</resources>

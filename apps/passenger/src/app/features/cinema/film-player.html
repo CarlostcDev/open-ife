@@ -1,0 +1,11 @@
+<video #video controls playsinline crossorigin="anonymous" preload="metadata" [poster]="film().posterUrl ?? ''" [attr.aria-label]="film().title"
+  (loadedmetadata)="restore()" (timeupdate)="save()" (ended)="ended()" (error)="status.set('error')">
+  @for (track of film().subtitles ?? []; track track.language) {
+    <track kind="subtitles" [src]="track.url" [srclang]="track.language" [label]="track.label" (load)="applyCaptions()" />
+  }
+</video>
+@if (status() === 'loading') { <p role="status">{{ prefs.text('Cargando vídeo…', 'Loading video…') }}</p> }
+@if (status() === 'error') {
+  <p role="alert">{{ prefs.text('No se pudo reproducir el vídeo.', 'The video could not be played.') }}</p>
+  <button class="primary" (click)="load()">{{ prefs.text('Reintentar', 'Retry') }}</button>
+}

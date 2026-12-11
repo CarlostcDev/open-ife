@@ -1,0 +1,68 @@
+<section class="content-page menu-page">
+  <header class="page-intro compact">
+    <h1>{{ prefs.text('Carta a bordo', 'Cabin menu') }}</h1>
+    <p role="status">{{ notice() }}</p>
+  </header>
+  <div class="menu-toolbar">
+    <div class="category-tabs">
+      @for (option of categories; track option) {
+        <button [class.active]="category() === option" [attr.aria-pressed]="category() === option" (click)="category.set(option)">{{ categoryLabel(option) }}</button>
+      }
+    </div>
+    <div>
+      <button class="ghost" (click)="openHistory()">{{ prefs.text('Actividad', 'Activity') }}</button>
+      <button class="cart-button" (click)="showCart.set(true)">{{ prefs.text('Pedido', 'Order') }} <b>{{ count() }}</b></button>
+    </div>
+  </div>
+  <div class="menu-grid">
+    @for (item of items(); track item.id) {
+      <article class="menu-card">
+        <div class="food-icon" aria-hidden="true">{{ item.icon ?? '◒' }}</div>
+        <div>
+          <span>{{ categoryLabel(item.category) }}</span>
+          <h2>{{ item.name }}</h2>
+          <p>{{ item.description }}</p>
+          <footer>
+            <strong>{{ item.price | currency:'EUR' }}</strong>
+            <button type="button" class="add" [attr.aria-label]="prefs.text('Añadir ', 'Add ') + item.name" (click)="change(item, 1)">+</button>
+          </footer>
+        </div>
+      </article>
+    } @empty { <p>{{ prefs.text('Sin productos en esta categoría.', 'No items in this category.') }}</p> }
+  </div>
+</section>
+@if (showCart()) {
+  <ife-dialog [title]="prefs.text('Tu pedido', 'Your order')" (closed)="showCart.set(false)">
+    <p>{{ prefs.text('Asiento', 'Seat') }} {{ api.identity()?.seat }}</p>
+    <p role="status">{{ notice() }}</p>
+    @for (line of lines(); track line.item.id) {
+      <p class="cart-line">
+        <span>{{ line.item.name }}</span>
+        <button class="ghost" [disabled]="busy()" [attr.aria-label]="prefs.text('Quitar unidad', 'Remove one')" (click)="change(line.item, -1)">−</button>
+        <strong>{{ line.quantity }}</strong>
+        <button class="ghost" [disabled]="busy() || line.quantity >= 10" [attr.aria-label]="prefs.text('Añadir unidad', 'Add one')" (click)="change(line.item, 1)">+</button>
+      </p>
+    } @empty { <p>{{ prefs.text('Tu pedido está vacío.', 'Your order is empty.') }}</p> }
+    <p>Total · {{ total() | currency:'EUR' }}</p>
+    <button class="primary" [disabled]="busy() || !count()" (click)="send()">{{ prefs.text('Enviar pedido', 'Place order') }}</button>
+  </ife-dialog>
+}
+@if (showHistory()) {
+  <ife-dialog [title]="prefs.text('Actividad del asiento', 'Seat activity')" (closed)="showHistory.set(false)">
+    <p role="status">{{ historyNotice() }}</p>
+    <h3>{{ prefs.text('Cola local', 'Local queue') }}</h3>
+    <ul>
+      @for (item of outbox.pending(); track item.payload.idempotencyKey) {
+        <li>
+          {{ item.type === 'orders' ? prefs.text('Pedido', 'Order') : prefs.text('Asistencia', 'Assistance') }} · {{ item.rejected ? prefs.text('Rechazado', 'Rejected') : prefs.text('Pendiente de envío', 'Queued') }}
+          @if (item.rejected) { <button class="ghost" (click)="outbox.removeRejected(item.payload.idempotencyKey)">{{ prefs.text('Retirar', 'Remove') }}</button> }
+        </li>
+      } @empty { <li>{{ prefs.text('Cola vacía', 'Queue empty') }}</li> }
+    </ul>
+    <h3>{{ prefs.text('Pedidos', 'Orders') }}</h3>
+    <ul>@for (order of history().orders; track order.id) { <li>{{ order.total | currency:'EUR' }} · {{ status(order.status) }}</li> }</ul>
+    <h3>{{ prefs.text('Asistencia', 'Assistance') }}</h3>
+    <ul>@for (request of history().assistance; track request.id) { <li>{{ status(request.status) }}</li> }</ul>
+    <button class="ghost" (click)="openHistory()">{{ prefs.text('Actualizar', 'Refresh') }}</button>
+  </ife-dialog>
+}

@@ -1,0 +1,23 @@
+<section class="home-grid">
+  <article class="welcome-card">
+    <div class="welcome-copy">
+      <span class="eyebrow">{{ prefs.text('BIENVENIDA A BORDO', 'WELCOME ABOARD') }}</span>
+      <h1>{{ prefs.text('El cielo es', 'The sky is') }}<br /><em>{{ prefs.text('tu espacio.', 'your space.') }}</em></h1>
+      <p>{{ prefs.text('Hola', 'Hello') }}{{ api.identity()?.displayName ? ', ' + api.identity()?.displayName : '' }}. {{ prefs.text('Disfruta cada milla.', 'Enjoy every mile.') }}</p>
+      <div class="welcome-actions">
+        <a class="primary" routerLink="/cinema">{{ prefs.text('Explorar ahora', 'Explore now') }} <span aria-hidden="true">→</span></a>
+        <a class="ghost" routerLink="/flight">{{ prefs.text('Ver vuelo', 'View flight') }}</a>
+      </div>
+    </div>
+    <div class="window-scene" aria-hidden="true"><div class="sun"></div><div class="cloud cloud-a"></div><div class="cloud cloud-b"></div><div class="wing"></div></div>
+  </article>
+  @if (data.flight(); as current) {
+    <article class="journey-card">
+      <span class="eyebrow">{{ current.flight.flightNumber }}</span>
+      <h2>{{ current.flight.origin }} → {{ current.flight.destination }}</h2>
+      <p>{{ prefs.text('Llegada', 'Arrival') }} · {{ current.flight.arrival }}</p>
+      <a routerLink="/flight">{{ prefs.text('Mapa y guía del destino', 'Map and destination guide') }} →</a>
+    </article>
+  }
+  <ife-assistant-panel />
+</section>

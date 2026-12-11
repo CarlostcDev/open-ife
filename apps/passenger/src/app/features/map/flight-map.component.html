@@ -1,0 +1,12 @@
+<section class="map" [attr.aria-label]="prefs.text('Mapa de vuelo', 'Flight map')">
+  <div #map class="canvas" data-testid="flight-map"></div>
+  @if (!ready()) {
+    <p role="status">{{ unavailable() ? prefs.text('Mapa no disponible en este dispositivo.', 'The map is unavailable on this device.') : prefs.text('Cargando mapa interactivo…', 'Loading the interactive map…') }}</p>
+  }
+  @if (ready()) {
+    <div class="controls">
+      <button (click)="toggleProjection()" [attr.aria-pressed]="globe()">{{ globe() ? prefs.text('Plano 2D', '2D map') : prefs.text('Globo 3D', '3D globe') }}</button>
+      <button (click)="center()">{{ prefs.text('Centrar vuelo', 'Center flight') }}</button>
+    </div>
+  }
+</section>

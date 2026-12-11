@@ -1,0 +1,15 @@
+<section class="assistant-panel" [attr.aria-label]="prefs.text('Asistente de vuelo', 'Flight assistant')">
+  <h2>Aether</h2>
+  @if (api.demo()) { <p>{{ prefs.text('Asistente de demostración', 'Demo assistant') }}</p> }
+  <div class="chat-log" role="log">
+    @for (message of messages(); track $index) { <p [class.user]="message.author === 'user'">{{ message.text }}</p> }
+  </div>
+  <form (ngSubmit)="ask(question)" class="ask-form">
+    <input [(ngModel)]="question" name="question" required maxlength="600" [placeholder]="prefs.text('Pregunta a Aether', 'Ask Aether')" [attr.aria-label]="prefs.text('Pregunta a Aether', 'Ask Aether')" />
+    <button type="submit" [disabled]="loading() || !question.trim()" [attr.aria-label]="prefs.text('Enviar pregunta', 'Send question')">{{ loading() ? '···' : '↗' }}</button>
+  </form>
+  <div class="suggestions">
+    <button (click)="ask(prefs.text('¿Cuándo aterrizamos?', 'When do we land?'))">{{ prefs.text('Hora de llegada', 'Arrival time') }}</button>
+    <button (click)="ask(prefs.text('¿Qué puedo visitar en el destino?', 'What can I visit at the destination?'))">{{ prefs.text('Guía del destino', 'Destination guide') }}</button>
+  </div>
+</section>

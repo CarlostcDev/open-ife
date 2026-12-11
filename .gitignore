@@ -40,6 +40,7 @@ testem.log
 __screenshots__/
 /test-results/
 /playwright-report/
+/output/demo/
 
 # System files
 .DS_Store

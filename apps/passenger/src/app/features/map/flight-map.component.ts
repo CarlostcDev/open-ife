@@ -1,46 +1,66 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, ViewChild, signal } from '@angular/core';
-import { FlightStore } from '../../core/services/flight-store.service';
-import { MapService } from '../../core/services/map.service';
-import type { Map } from 'maplibre-gl';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, effect, inject, signal, viewChild } from '@angular/core';
+import type { GeoJSONSource, Map } from 'maplibre-gl';
+import { CabinData } from '../../core/services/cabin-data';
+import { Preferences } from '../../core/services/preferences';
+import { routeFeatures, worldStyle } from './map-style';
 
 @Component({
   selector: 'ife-flight-map',
+  templateUrl: './flight-map.component.html',
+  styleUrl: './flight-map.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="map-card" aria-label="Mapa de vuelo">
-      <div #map class="map-canvas" [class.ready]="mapReady()"></div>
-      <div class="map-fallback" [class.hidden]="mapReady()"><span class="grid"></span><span class="route"></span><span class="plane">✦</span></div>
-      <div class="map-top"><span class="map-pill">EN RUTA</span><span class="map-pill muted">{{ flightStore.routeLabel() }}</span><button class="view-toggle" (click)="toggleView()">{{ is3d() ? '2D' : '3D' }}</button></div>
-      <div class="map-place place-left"><strong>{{ flightStore.flight().originCode }}</strong><span>{{ flightStore.flight().origin }}</span></div>
-      <div class="map-place place-right"><strong>{{ flightStore.flight().destinationCode }}</strong><span>{{ flightStore.flight().destination }}</span></div>
-      <div class="map-metrics"><div><span>ALTITUD</span><strong>{{ flightStore.flight().altitude.toLocaleString('es-ES') }} m</strong></div><div><span>VELOCIDAD</span><strong>{{ flightStore.flight().speed }} km/h</strong></div><div><span>LLEGADA</span><strong>{{ flightStore.flight().arrival }}</strong></div></div>
-    </section>
-  `,
-  styles: [':host { display: block; min-width: 0; }'],
 })
-export class FlightMapComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('map') private readonly mapElement?: ElementRef<HTMLElement>;
-  protected readonly mapReady = signal(false);
-  protected readonly is3d = signal(true);
+export class FlightMapComponent {
+  protected readonly data = inject(CabinData);
+  protected readonly prefs = inject(Preferences);
+  protected readonly globe = signal(false);
+  protected readonly ready = signal(false);
+  protected readonly unavailable = signal(false);
+  private readonly container = viewChild.required<ElementRef<HTMLElement>>('map');
+  private readonly destroy = inject(DestroyRef);
   private map?: Map;
+  private initialized = false;
 
-  constructor(protected readonly flightStore: FlightStore, private readonly mapService: MapService) {}
-
-  ngAfterViewInit(): void {
-    const container = this.mapElement?.nativeElement;
-    if (!container || !navigator.onLine || location.hostname === '127.0.0.1' || location.hostname === 'localhost') return;
-    try {
-      this.map = this.mapService.create(container, this.flightStore.flight().coordinates);
-      this.map.on('load', () => this.mapReady.set(true));
-      this.map.on('error', () => this.mapReady.set(false));
-    } catch { this.mapReady.set(false); }
+  constructor() {
+    afterNextRender(() => { void this.createMap(); });
+    effect(() => {
+      const current = this.data.flight();
+      if (!current || !this.ready()) return;
+      const source = this.map?.getSource<GeoJSONSource>('flight');
+      source?.setData(routeFeatures(current.flight, current.telemetry?.headingDegrees));
+      if (!this.initialized) {
+        this.initialized = true;
+        this.map?.setCenter(current.flight.coordinates ?? current.flight.originCoordinates);
+      }
+    });
+    this.destroy.onDestroy(() => this.map?.remove());
   }
 
-  ngOnDestroy(): void { this.map?.remove(); }
+  protected toggleProjection(): void {
+    this.globe.update((value) => !value);
+    this.map?.setProjection({ type: this.globe() ? 'globe' : 'mercator' });
+    if (this.globe() && (this.map?.getZoom() ?? 0) > 3) this.map?.setZoom(2.4);
+  }
 
-  protected toggleView(): void {
-    const next = !this.is3d();
-    this.is3d.set(next);
-    this.map?.easeTo({ pitch: next ? 36 : 0, bearing: next ? -18 : 0, duration: 500 });
+  protected center(): void {
+    const current = this.data.flight()?.flight;
+    if (current) this.map?.flyTo({ center: current.coordinates ?? current.originCoordinates, essential: false });
+  }
+
+  private async createMap(): Promise<void> {
+    try {
+      const lib = await import('maplibre-gl');
+      if (this.destroy.destroyed) return;
+      lib.setWorkerUrl(new URL('maplibre/maplibre-gl-worker.mjs', document.baseURI).href);
+      this.map = new lib.Map({
+        container: this.container().nativeElement,
+        style: worldStyle, center: [-17, 53], zoom: 2.4,
+        attributionControl: false, renderWorldCopies: false,
+      });
+      this.map.addControl(new lib.NavigationControl({ showCompass: false }), 'bottom-right');
+      this.map.addControl(new lib.AttributionControl({ compact: true, customAttribution: 'Natural Earth' }), 'bottom-left');
+      this.map.on('load', () => { this.ready.set(true); this.unavailable.set(false); });
+      this.map.on('error', () => { if (!this.ready()) this.unavailable.set(true); });
+    } catch { this.unavailable.set(true); }
   }
 }

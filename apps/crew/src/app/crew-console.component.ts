@@ -1,20 +1,14 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-
-interface ServiceRequest { readonly id: string; readonly seat: string; readonly type: string; readonly age: string; readonly priority: 'normal' | 'high'; }
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { OperationsBoard } from '../../../../packages/ui/src/operations-board';
+import { OpenIfeApi } from '../../../../packages/ui/src/api';
 
 @Component({
   selector: 'ife-crew-console',
+  imports: [OperationsBoard],
+  templateUrl: './crew-console.component.html',
+  styleUrl: './crew-console.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <main><header><div><span>OPENIFE / CREW</span><h1>Cabina <em>en calma.</em></h1></div><div class="status">● OI 318 · EN RUTA</div></header><section class="metrics"><article><span>SOLICITUDES</span><strong>{{ requests().length }}</strong><small>2 nuevas</small></article><article><span>PEDIDOS</span><strong>06</strong><small>3 en preparación</small></article><article><span>OCUPACIÓN</span><strong>82%</strong><small>148 pasajeros</small></article></section><section class="workspace"><div class="queue"><div class="heading"><h2>Atención de cabina</h2><button>Filtros</button></div>@for (request of requests(); track request.id) { <article><span class="seat">{{ request.seat }}</span><div><strong>{{ request.type }}</strong><p>{{ request.age }}</p></div><i [class.high]="request.priority === 'high'">{{ request.priority === 'high' ? 'Prioridad' : 'En espera' }}</i><button (click)="resolve(request.id)">Resolver</button></article> }</div><aside><span>VUELO EN DIRECTO</span><div class="map">✦</div><h3>58.7° N · 15.4° O</h3><p>Crucero estable · 11.278 m</p><button>Ver mapa completo</button></aside></section></main>
-  `,
-  styles: [`:host{display:block;min-height:100dvh;background:#071522;color:#e9f6f7;font-family:Manrope,Arial,sans-serif}main{max-width:1200px;margin:auto;padding:42px}header,.heading,.workspace,.metrics{display:flex;justify-content:space-between;gap:20px}header span,aside>span,.metrics span{color:#77c5ce;font:11px monospace;letter-spacing:1px}h1{font:600 48px Georgia,serif;margin:8px 0}h1 em{color:#a9eee9}.status{height:min-content;padding:9px 13px;border:1px solid #235062;border-radius:20px;color:#9af0d7;font:11px monospace}.metrics{margin:35px 0}.metrics article{flex:1;padding:19px;border:1px solid #19394a;border-radius:11px;background:#0b2131}.metrics strong{display:block;font:500 31px monospace;margin:9px 0}.metrics small{color:#8ca8b4}.workspace{align-items:start}.queue{flex:1;border:1px solid #19394a;border-radius:11px;padding:20px;background:#0a1d2b}.heading h2{margin:0}.heading button,article button,aside button{border:1px solid #2a5d6e;border-radius:5px;background:transparent;color:#bceff0;padding:7px 10px}.queue article{display:grid;grid-template-columns:50px 1fr auto auto;align-items:center;gap:14px;padding:16px 0;border-top:1px solid #163344}.seat{padding:10px 4px;text-align:center;background:#15394a;border-radius:6px;font:700 14px monospace}.queue p{margin:4px 0;color:#8da8b3;font-size:12px}.queue i{font-size:10px;color:#95b5c0;font-style:normal}.queue i.high{color:#ffcd84}aside{width:270px;padding:21px;border-radius:11px;background:linear-gradient(145deg,#16394a,#0a1e2d)}.map{height:135px;margin:18px 0;display:grid;place-items:center;background:repeating-linear-gradient(45deg,transparent 0 19px,#ffffff08 20px 21px),#0a3140;color:#adf3ed;font-size:27px}aside h3{font:500 14px monospace}aside p{color:#8eaab5;font-size:11px}@media(max-width:700px){main{padding:24px}.workspace{display:block}aside{width:auto;margin-top:18px}.queue article{grid-template-columns:42px 1fr}.queue article i,.queue article button{grid-column:2}.metrics{flex-wrap:wrap}.metrics article{min-width:130px}`],
 })
 export class CrewConsoleComponent {
-  protected readonly requests = signal<readonly ServiceRequest[]>([
-    { id: '1', seat: '14A', type: 'Asistencia general', age: 'Hace 1 min', priority: 'normal' },
-    { id: '2', seat: '22F', type: 'Bebida derramada', age: 'Hace 3 min', priority: 'high' },
-    { id: '3', seat: '08C', type: 'Solicitud de manta', age: 'Hace 5 min', priority: 'normal' },
-  ]);
-  protected resolve(id: string): void { this.requests.update((items) => items.filter((item) => item.id !== id)); }
+  protected readonly api = inject(OpenIfeApi);
 }

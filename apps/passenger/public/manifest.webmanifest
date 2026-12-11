@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "OpenIFE · Cabina",
+  "short_name": "OpenIFE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#06111f",
+  "theme_color": "#06111f",
+  "icons": [
+    { "src": "openife-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "openife-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

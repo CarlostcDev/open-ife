@@ -1,0 +1,13 @@
+.film-filter { display: grid; gap: .5rem; width: min(100%, 380px); margin-block: 0 1.5rem; }
+.film { padding: .8rem; border-radius: 12px; background: #0b2638; border: 1px solid #264a59; }
+.film h2 { font-size: 1.1rem; }
+.film p { color: #b7cbd4; }
+img, .poster { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 7px; }
+.poster {
+  display: grid;
+  align-items: end;
+  padding: .8rem;
+  background: radial-gradient(ellipse at 70% 20%, #5d8a96, transparent 55%), linear-gradient(140deg, #102637, #284553);
+  font: 600 1.65rem / 1.1 'Playfair Display', Georgia, serif;
+}
+.film:nth-child(even) .poster { background: radial-gradient(ellipse at 65% 25%, #c77b58, transparent 56%), linear-gradient(140deg, #282940, #312233); }

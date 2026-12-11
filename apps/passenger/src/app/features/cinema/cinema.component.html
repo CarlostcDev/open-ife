@@ -1,0 +1,31 @@
+<section class="content-page">
+  <header class="page-intro"><h1>{{ prefs.text('Cine a bordo', 'In-flight cinema') }}</h1></header>
+  <label class="film-filter">
+    {{ prefs.text('Buscar título, género o autor', 'Search by title, genre or creator') }}
+    <input #query type="search" [value]="filter()" (input)="filter.set(query.value)" />
+  </label>
+  <div class="media-row">
+    @for (film of films(); track film.id) {
+      <article class="film">
+        @if (film.posterUrl; as poster) {
+          <img [src]="poster" alt="" loading="lazy" />
+        } @else {
+          <div class="poster" aria-hidden="true"><span>{{ film.title }}</span></div>
+        }
+        <h2>{{ film.title }}</h2>
+        <p>{{ film.year }} · {{ film.durationMinutes }} min · {{ film.genre }}</p>
+        <p>{{ film.description }}</p>
+        <p>{{ film.creator }} · <a [href]="film.licenseUrl" target="_blank" rel="noopener noreferrer">{{ film.license }}</a></p>
+        <button class="primary" [attr.aria-label]="prefs.text('Reproducir ', 'Play ') + film.title" (click)="selected.set(film)">
+          {{ position(film) > 10 ? prefs.text('Reanudar', 'Resume') : prefs.text('Reproducir', 'Play') }}
+        </button>
+      </article>
+    } @empty { <p>{{ prefs.text('No hay títulos disponibles.', 'No titles available.') }}</p> }
+  </div>
+</section>
+@if (selected(); as film) {
+  <ife-dialog [title]="film.title" (closed)="selected.set(null)">
+    <ife-film-player [film]="film" />
+    <p>{{ film.creator }} · <a [href]="film.sourceUrl" target="_blank" rel="noopener noreferrer">{{ prefs.text('Obra original y créditos', 'Original film and credits') }}</a></p>
+  </ife-dialog>
+}

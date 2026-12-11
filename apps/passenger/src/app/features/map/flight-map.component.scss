@@ -1,0 +1,11 @@
+.map {
+  position: relative;
+  min-height: 350px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid #33586b;
+  background: #0a2537;
+}
+.canvas { position: absolute; inset: 0; }
+.controls, p { position: absolute; top: .75rem; left: .75rem; margin: 0; }
+button { min-height: 44px; margin-right: .4rem; border: 1px solid #598091; background: #0a2537; color: #e3feff; border-radius: 6px; padding: 0 .75rem; }

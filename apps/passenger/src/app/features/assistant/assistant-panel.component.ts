@@ -1,42 +1,41 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ChatMessage } from '../../core/models/flight.model';
-import { AssistantService } from '../../core/services/assistant.service';
+import { assistantResponseSchema } from '../../../../../../packages/contracts/src/index';
+import { OpenIfeApi } from '../../../../../../packages/ui/src/api';
+import { Preferences } from '../../core/services/preferences';
+
+interface Message { author: 'user' | 'assistant'; text: string; }
 
 @Component({
   selector: 'ife-assistant-panel',
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="assistant-panel" aria-label="Asistente de vuelo">
-      <div class="section-heading compact"><span class="eyebrow">AETHER / ASISTENTE</span><span class="live-dot">Disponible</span></div>
-      <div class="assistant-intro"><span class="orb">✦</span><div><strong>¿Qué te gustaría saber?</strong><p>Destino, vuelo y servicios a bordo.</p></div></div>
-      <div class="chat-log" aria-live="polite">
-        @for (message of messages(); track message.id) { <p [class.user]="message.author === 'user'">{{ message.text }}</p> }
-      </div>
-      <form (ngSubmit)="submit()" class="ask-form"><input [(ngModel)]="question" name="question" maxlength="280" placeholder="Pregunta a Aether" aria-label="Pregunta a Aether" /><button type="submit" [disabled]="loading()">{{ loading() ? '···' : '↗' }}</button></form>
-      <div class="suggestions"><button (click)="ask('¿Qué tiempo hace en Reikiavik?')">Tiempo en destino</button><button (click)="ask('¿Cuándo aterrizamos?')">Hora de llegada</button></div>
-    </section>
-  `,
-  styles: [':host { display: block; min-width: 0; }'],
+  templateUrl: './assistant-panel.component.html',
 })
 export class AssistantPanelComponent {
+  protected readonly api = inject(OpenIfeApi);
+  protected readonly prefs = inject(Preferences);
   protected question = '';
   protected readonly loading = signal(false);
-  protected readonly messages = signal<readonly ChatMessage[]>([]);
-
-  constructor(private readonly assistant: AssistantService) {}
-
-  protected submit(): void { this.ask(this.question); }
+  protected readonly messages = signal<Message[]>([]);
 
   protected async ask(question: string): Promise<void> {
     const text = question.trim();
     if (!text || this.loading()) return;
-    this.messages.update((messages) => [...messages, { id: crypto.randomUUID(), author: 'user', text, sentAt: new Date().toISOString() }]);
+    this.messages.update((messages) => [...messages, { author: 'user', text }]);
     this.question = '';
     this.loading.set(true);
-    const reply = await this.assistant.ask(text);
-    this.messages.update((messages) => [...messages, { id: crypto.randomUUID(), author: 'assistant', text: reply.source === 'demo' ? `${reply.text} · Modo demo local` : reply.text, sentAt: new Date().toISOString() }]);
-    this.loading.set(false);
+    try {
+      const result = assistantResponseSchema.parse(await this.api.post<unknown>('/assistant', {
+        question: text, locale: this.prefs.value().language,
+      }));
+      this.reply(result.answer + (result.source === 'demo' ? this.prefs.text(' · Modo demo', ' · Demo mode') : ''));
+    } catch {
+      this.reply(this.prefs.text('El asistente no está disponible en este momento.', 'The assistant is currently unavailable.'));
+    } finally { this.loading.set(false); }
+  }
+
+  private reply(text: string): void {
+    this.messages.update((messages) => [...messages, { author: 'assistant' as const, text }].slice(-30));
   }
 }

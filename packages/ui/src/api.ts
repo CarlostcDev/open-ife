@@ -1,0 +1,125 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
+import { Identity, identitySchema, sessionResponseSchema } from '../../contracts/src/index';
+import { APP_ROLE, RUNTIME } from './runtime';
+
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly code: string) { super(code); }
+}
+
+@Injectable({ providedIn: 'root' })
+export class OpenIfeApi {
+  readonly config = inject(RUNTIME);
+  readonly role = inject(APP_ROLE);
+  readonly identity = signal<Identity | null>(null);
+  readonly demo = computed(() => this.config.mode === 'demo');
+  private token?: string;
+  private oidc?: UserManager;
+  private readonly identityKey = 'openife.identity.' + this.role;
+
+  async initialize(): Promise<void> {
+    if (!navigator.onLine) {
+      const cached = identitySchema.safeParse(JSON.parse(sessionStorage.getItem(this.identityKey) ?? 'null'));
+      if (cached.success && cached.data.role === this.role) {
+        this.identity.set(cached.data);
+        window.addEventListener('online', () => { void this.initialize().catch(() => this.signOut()); }, { once: true });
+        return;
+      }
+    }
+    if (this.config.mode === 'demo') {
+      const sessionKey = 'openife.demo.session.' + this.role;
+      const session = sessionStorage.getItem(sessionKey);
+      if (session) {
+        this.token = session;
+        try {
+          this.setIdentity((await this.get<{ identity: unknown }>('/session')).identity);
+          return;
+        } catch { this.token = undefined; }
+      }
+      if (!session && !navigator.onLine) return;
+      await this.demoLogin(this.role === 'passenger' ? (sessionStorage.getItem('openife.demo.seat') ?? '14A') : undefined);
+      return;
+    }
+    const settings = this.config.oidc;
+    const redirect = document.baseURI;
+    this.oidc = new UserManager({
+      authority: settings.authority, client_id: settings.clientId, scope: settings.scope,
+      redirect_uri: redirect, response_type: 'code', resource: settings.resource,
+      userStore: new WebStorageStateStore({ store: sessionStorage }),
+      automaticSilentRenew: false, monitorSession: false,
+    });
+    const callback = new URLSearchParams(location.search);
+    if (callback.has('state') && (callback.has('code') || callback.has('error'))) {
+      await this.oidc.signinRedirectCallback();
+      history.replaceState(null, '', redirect);
+    }
+    const user = await this.oidc.getUser();
+    if (user && !user.expired) {
+      this.token = user.access_token;
+      const { identity } = await this.get<{ identity: Identity }>('/session');
+      if (identity.role !== this.role) {
+        this.token = undefined;
+        throw new ApiError(403, 'ROLE_MISMATCH');
+      }
+      this.setIdentity(identity);
+    }
+  }
+
+  async signIn(): Promise<void> { await this.oidc?.signinRedirect(); }
+
+  async signOut(): Promise<void> {
+    this.identity.set(null);
+    this.token = undefined;
+    sessionStorage.removeItem(this.identityKey);
+    sessionStorage.removeItem('openife.demo.session.' + this.role);
+    await this.oidc?.removeUser();
+  }
+
+  async demoLogin(seat?: string): Promise<void> {
+    if (this.config.mode !== 'demo') return;
+    const session = sessionResponseSchema.parse(await this.request<unknown>('POST', '/session', { role: this.role, seat }, false));
+    this.token = session.token;
+    sessionStorage.setItem('openife.demo.session.' + this.role, session.token);
+    if (seat) sessionStorage.setItem('openife.demo.seat', seat);
+    this.setIdentity(session.identity);
+  }
+
+  private setIdentity(value: unknown): void {
+    const identity = identitySchema.parse(value);
+    sessionStorage.setItem(this.identityKey, JSON.stringify(identity));
+    this.identity.set(identity);
+  }
+
+  get<T>(path: string): Promise<T> { return this.request<T>('GET', path); }
+  post<T>(path: string, value: unknown): Promise<T> { return this.request<T>('POST', path, value); }
+  patch<T>(path: string, value: unknown): Promise<T> { return this.request<T>('PATCH', path, value); }
+  put<T>(path: string, value: unknown): Promise<T> { return this.request<T>('PUT', path, value); }
+
+  private async request<T>(method: string, path: string, value?: unknown, authenticated = true): Promise<T> {
+    const headers: Record<string, string> = { accept: 'application/json' };
+    if (value !== undefined) headers['content-type'] = 'application/json';
+    if (authenticated && this.oidc) {
+      let user = await this.oidc.getUser();
+      if (user?.expired && user.refresh_token) {
+        try { user = await this.oidc.signinSilent(); } catch { user = null; }
+      }
+      this.token = user && !user.expired ? user.access_token : undefined;
+      if (!this.token) {
+        this.identity.set(null);
+        throw new ApiError(401, 'SESSION_EXPIRED');
+      }
+    }
+    if (authenticated && this.token) headers['authorization'] = 'Bearer ' + this.token;
+    const response = await fetch(this.config.apiUrl.replace(/\/$/, '') + path, {
+      method, headers, body: value === undefined ? undefined : JSON.stringify(value),
+      cache: 'no-store', signal: AbortSignal.timeout(12000),
+    });
+    const data: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+      if (authenticated && response.status === 401) this.identity.set(null);
+      const code = data && typeof data === 'object' && 'code' in data && typeof data.code === 'string' ? data.code : 'API_ERROR';
+      throw new ApiError(response.status, code);
+    }
+    return data as T;
+  }
+}

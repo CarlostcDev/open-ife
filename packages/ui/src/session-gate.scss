@@ -1,0 +1,17 @@
+.session-box {
+  width: min(480px, 92vw);
+  margin: 15vh auto;
+  padding: 2rem;
+  border: 1px solid #34566a;
+  border-radius: 16px;
+  background: #0b2638;
+  color: #e9faff;
+}
+button {
+  background: #b9f2f1;
+  color: #06202d;
+  border: 0;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 0 1rem;
+}

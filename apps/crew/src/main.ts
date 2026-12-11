@@ -1,4 +1,10 @@
-import { bootstrapApplication } from '@angular/platform-browser';
-import { CrewConsoleComponent } from './app/crew-console.component';
+import { provideRouter } from '@angular/router';
+import { bootstrapOpenIfe } from '../../../packages/ui/src/bootstrap';
+import { Shell } from './shell';
 
-bootstrapApplication(CrewConsoleComponent);
+void bootstrapOpenIfe(Shell, 'crew', {
+  providers: [provideRouter([
+    { path: '', loadComponent: () => import('./app/crew-console.component').then((module) => module.CrewConsoleComponent) },
+    { path: '**', redirectTo: '' },
+  ])],
+});

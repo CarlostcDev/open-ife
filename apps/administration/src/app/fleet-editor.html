@@ -1,0 +1,37 @@
+<section>
+  <header><h2>{{ title() }}</h2><button (click)="edit()">Crear registro</button></header>
+  @if (notice()) { <p role="status">{{ notice() }}</p> }
+  @if (editing()) {
+    <form (ngSubmit)="save()">
+      <label>Identificador <input name="identifier" required [ngModel]="identifier()" (ngModelChange)="identifier.set($event)" /></label>
+      @for (field of fields(); track field.key) {
+        <label>
+          {{ field.label }}
+          @switch (field.type) {
+            @case ('json') { <textarea [name]="field.key" [(ngModel)]="values[field.key]" rows="4" [required]="!field.optional"></textarea> }
+            @case ('boolean') { <input type="checkbox" [name]="field.key" [(ngModel)]="values[field.key]" /> }
+            @default {
+              @if (field.key === 'category') {
+                <select [name]="field.key" [(ngModel)]="values[field.key]" required>
+                  <option value="Comida">Comida</option><option value="Bebidas">Bebidas</option><option value="Dulces">Dulces</option>
+                </select>
+              } @else {
+                <input [name]="field.key" [(ngModel)]="values[field.key]" [type]="field.type" step="any" [required]="!field.optional" />
+              }
+            }
+          }
+        </label>
+      }
+      <footer>
+        <button type="submit" [disabled]="busy()">Guardar cambios</button>
+        <button type="button" (click)="editing.set(false)">Cancelar</button>
+      </footer>
+    </form>
+  } @else {
+    <ul>
+      @for (record of records(); track record['id']) {
+        <li><span><strong>{{ label(record) }}</strong><small>{{ record['id'] }}</small></span><button (click)="edit(record)">Editar {{ label(record) }}</button></li>
+      } @empty { <li>Sin registros disponibles.</li> }
+    </ul>
+  }
+</section>

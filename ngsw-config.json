@@ -1,0 +1,11 @@
+{
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "application",
+      "installMode": "prefetch",
+      "resources": { "files": ["/index.html", "/*.css", "/*.js", "/manifest.webmanifest", "/openife-*.png", "/media/*.woff2", "/maplibre/*.mjs"] }
+    }
+  ],
+  "navigationUrls": ["/**", "!/**/*.*", "!/api/**", "!/realtime", "!/crew", "!/crew/**", "!/admin", "!/admin/**"]
+}

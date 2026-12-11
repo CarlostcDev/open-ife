@@ -1,0 +1,127 @@
+<section class="connect" aria-labelledby="connect-title">
+  <header>
+    <div>
+      <p class="eyebrow">{{ text('COMUNICACIÓN A BORDO', 'ONBOARD COMMUNICATION') }}</p>
+      <h1 id="connect-title">{{ text('Conectar', 'Connect') }}</h1>
+    </div>
+    <p class="status" role="status" [class.ready]="conversation.signalingStatus() === 'ready'">
+      <span class="status-dot" aria-hidden="true"></span>
+      {{ status() }}
+    </p>
+  </header>
+
+  @if (conversation.notice(); as currentNotice) {
+    <p class="notice" role="alert">{{ notice(currentNotice) }}</p>
+  }
+
+  @if (conversation.active(); as active) {
+    <div class="card">
+      <div class="peer-header">
+        <div>
+          <p class="eyebrow">{{ kind(active.kind) }}</p>
+          <h2>{{ text('Asiento', 'Seat') }} {{ active.seat }}</h2>
+        </div>
+        @if (active.phase === 'negotiating' || active.phase === 'connected') {
+          <button type="button" class="secondary" (click)="leave()">{{ text('Finalizar', 'End conversation') }}</button>
+        }
+      </div>
+
+      @switch (active.phase) {
+        @case ('incoming') {
+          <p>{{ text('Invitación entrante. Acepta para iniciar la conversación.', 'Incoming invitation. Accept to start the conversation.') }}</p>
+          @if (active.kind !== 'chat') {
+            <p>{{ text('Al aceptar se solicitará acceso al micrófono y, para vídeo, a la cámara.', 'Accepting will request access to the microphone and the camera for video.') }}</p>
+          }
+          <div class="actions">
+            <button type="button" (click)="conversation.accept()">{{ text('Aceptar', 'Accept') }}</button>
+            <button class="secondary" type="button" (click)="conversation.decline()">{{ text('Rechazar', 'Decline') }}</button>
+          </div>
+        }
+        @case ('outgoing') {
+          <p role="status">{{ text('Esperando que el otro asiento acepte…', 'Waiting for the other seat to accept…') }}</p>
+          <button class="secondary" type="button" (click)="leave()">{{ text('Cancelar invitación', 'Cancel invitation') }}</button>
+        }
+        @case ('negotiating') {
+          <p role="status">{{ text('Estableciendo comunicación directa…', 'Establishing a direct connection…') }}</p>
+        }
+      }
+
+      @if (active.phase === 'negotiating' || active.phase === 'connected') {
+        @if (active.kind === 'video') {
+          <div class="videos">
+            <video
+              autoplay
+              playsinline
+              controls
+              [srcObject]="conversation.remoteMedia()"
+              [volume]="preferences.value().volume / 100"
+              [attr.aria-label]="text('Vídeo del otro asiento', 'Video from the other seat')"
+            ></video>
+            <video
+              autoplay
+              playsinline
+              [muted]="true"
+              [srcObject]="conversation.localMedia()"
+              [attr.aria-label]="text('Vista previa de tu cámara', 'Your camera preview')"
+            ></video>
+          </div>
+        }
+        @if (active.kind === 'audio') {
+          <audio
+            autoplay
+            controls
+            [srcObject]="conversation.remoteMedia()"
+            [volume]="preferences.value().volume / 100"
+            [attr.aria-label]="text('Audio del otro asiento', 'Audio from the other seat')"
+          ></audio>
+        }
+        @if (active.kind !== 'chat' && conversation.localMedia()) {
+          <button type="button" class="secondary" (click)="conversation.toggleMute()" [attr.aria-pressed]="conversation.muted()">
+            {{ conversation.muted() ? text('Activar micrófono', 'Unmute microphone') : text('Silenciar micrófono', 'Mute microphone') }}
+          </button>
+        }
+      }
+
+      @if (active.phase === 'connected') {
+        <div class="chat-log" role="log" [attr.aria-label]="text('Mensajes de la conversación', 'Conversation messages')" tabindex="0">
+          @for (message of conversation.messages(); track message.id) {
+            <p [class.outgoing]="message.outgoing">
+              <span>{{ message.outgoing ? text('Tú', 'You') : active.seat }}</span>
+              {{ message.text }}
+            </p>
+          } @empty {
+            <p class="empty">{{ text('Aún no hay mensajes.', 'No messages yet.') }}</p>
+          }
+        </div>
+        <form class="chat-form" (ngSubmit)="send()">
+          <label for="message">{{ text('Mensaje', 'Message') }}</label>
+          <div class="message-entry">
+            <input id="message" name="message" [(ngModel)]="draft" maxlength="500" autocomplete="off" />
+            <button type="submit" [disabled]="!conversation.canSend() || !draft.trim()">
+              {{ text('Enviar mensaje', 'Send message') }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  } @else {
+    <div class="card">
+      <p>{{ text('Invita a otro pasajero usando su asiento.', 'Invite another passenger using their seat number.') }}</p>
+      @if (conversation.ownSeat(); as own) {
+        <p>{{ text('Tu asiento', 'Your seat') }} <strong>{{ own }}</strong></p>
+      }
+      @if (conversation.signalingStatus() === 'replaced') {
+        <button type="button" class="secondary" (click)="conversation.reconnect()">{{ text('Volver a conectar', 'Reconnect') }}</button>
+      }
+      <form class="invite-form" (ngSubmit)="invite('chat')">
+        <label for="recipient">{{ text('Asiento de destino', 'Recipient seat') }}</label>
+        <input id="recipient" name="recipient" maxlength="3" placeholder="14B" [(ngModel)]="recipient" autocomplete="off" />
+        <div class="actions">
+          <button type="submit" [disabled]="conversation.signalingStatus() !== 'ready'">{{ text('Invitar al chat', 'Invite to chat') }}</button>
+          <button type="button" class="secondary" [disabled]="conversation.signalingStatus() !== 'ready'" (click)="invite('audio')">{{ kind('audio') }}</button>
+          <button type="button" class="secondary" [disabled]="conversation.signalingStatus() !== 'ready'" (click)="invite('video')">{{ kind('video') }}</button>
+        </div>
+      </form>
+    </div>
+  }
+</section>

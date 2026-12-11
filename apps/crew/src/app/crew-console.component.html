@@ -1,0 +1,11 @@
+<main>
+  <header>
+    <div><p>OPENIFE / TRIPULACIÓN</p><h1>Servicio de cabina</h1></div>
+    <div>
+      @if (api.demo()) { <p>Demostración local</p> }
+      <p>Vuelo {{ api.identity()?.flightId }}</p>
+      @if (!api.demo()) { <button (click)="api.signOut()">Cerrar sesión</button> }
+    </div>
+  </header>
+  <ife-operations [writable]="true" />
+</main>

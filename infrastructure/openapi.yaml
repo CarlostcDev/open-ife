@@ -1,86 +1,575 @@
 openapi: 3.0.3
 info:
-  title: OpenIFE REST API
+  title: OpenIFE
+  description: Aircraft cabin entertainment and services. Production requires an OIDC access token scoped to a flight and role.
   version: 1.0.0
-  description: Serverless interface for Open In-Flight Entertainment.
 servers:
   - url: /v1
+security:
+  - flightAccess: []
 paths:
+  /health:
+    get:
+      operationId: checkHealth
+      summary: Check service availability
+      security: []
+      responses:
+        '200':
+          description: The REST API is available
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, mode]
+                properties:
+                  status: {type: string, enum: [ok]}
+                  mode: {type: string, enum: [production, demo]}
+  /session:
+    get:
+      operationId: getSession
+      summary: Read the identity represented by the access token
+      responses:
+        '200':
+          description: Current authenticated identity
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [identity]
+                properties:
+                  identity: {$ref: '#/components/schemas/Identity'}
+        default: {$ref: '#/components/responses/Error'}
+  /flight:
+    get:
+      operationId: getFlight
+      summary: Read the current flight, measured telemetry and destination guide
+      parameters:
+        - {$ref: '#/components/parameters/FlightQuery'}
+      responses:
+        '200':
+          description: The flight assigned to the identity
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FlightResponse'}
+        default: {$ref: '#/components/responses/Error'}
+  /catalog:
+    get:
+      operationId: getCatalog
+      summary: Read playable media and license attribution
+      responses:
+        '200':
+          description: The published catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/CatalogItem'}}
+        default: {$ref: '#/components/responses/Error'}
+  /menu:
+    get:
+      operationId: getMenu
+      summary: Read the food and drink menu
+      responses:
+        '200':
+          description: The current menu
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/MenuItem'}}
+        default: {$ref: '#/components/responses/Error'}
+  /operations:
+    get:
+      operationId: getOperations
+      summary: Read own seat operations or the assigned cabin when authorized
+      parameters:
+        - {$ref: '#/components/parameters/FlightQuery'}
+      responses:
+        '200':
+          description: Cabin orders and assistance requests
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Operations'}
+        default: {$ref: '#/components/responses/Error'}
   /orders:
     post:
       operationId: createOrder
+      summary: Submit an idempotent order for the authenticated seat
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/OrderRequest'
+            schema: {$ref: '#/components/schemas/OrderRequest'}
       responses:
-        '202':
-          description: Accepted
-        '422':
-          description: Invalid request
-  /assistance:
-    post:
-      operationId: requestAssistance
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AssistanceRequest'
-      responses:
-        '202':
-          description: Accepted
-  /assistant:
-    post:
-      operationId: askAssistant
+        '202': {$ref: '#/components/responses/Order'}
+        default: {$ref: '#/components/responses/Error'}
+  /orders/{id}:
+    parameters:
+      - {$ref: '#/components/parameters/OperationId'}
+      - {$ref: '#/components/parameters/FlightQuery'}
+    patch:
+      operationId: updateOrder
+      summary: Update an order in the assigned cabin as authorized staff
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [question, flight]
+              required: [status]
+              properties:
+                status: {type: string, enum: [accepted, fulfilled, cancelled]}
+      responses:
+        '200': {$ref: '#/components/responses/Order'}
+        default: {$ref: '#/components/responses/Error'}
+  /assistance:
+    post:
+      operationId: requestAssistance
+      summary: Submit idempotent assistance for the authenticated seat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AssistanceRequest'}
+      responses:
+        '202': {$ref: '#/components/responses/Assistance'}
+        default: {$ref: '#/components/responses/Error'}
+  /assistance/{id}:
+    parameters:
+      - {$ref: '#/components/parameters/OperationId'}
+      - {$ref: '#/components/parameters/FlightQuery'}
+    patch:
+      operationId: updateAssistance
+      summary: Acknowledge or resolve a request in the assigned cabin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: {type: string, enum: [acknowledged, resolved]}
+      responses:
+        '200': {$ref: '#/components/responses/Assistance'}
+        default: {$ref: '#/components/responses/Error'}
+  /assistant:
+    post:
+      operationId: askAssistant
+      summary: Ask Gemini using verified flight context
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AssistantRequest'}
       responses:
         '200':
-          description: Assistant response
-        '503':
-          description: Gemini not configured
+          description: Contextual answer
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AssistantResponse'}
+        default: {$ref: '#/components/responses/Error'}
+  /telemetry:
+    post:
+      operationId: ingestTelemetry
+      summary: Record timestamped telemetry with a telemetry-role token for the authenticated flight
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FlightTelemetry'}
+      responses:
+        '202':
+          description: Telemetry accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted]
+                properties:
+                  accepted: {type: boolean}
+        default: {$ref: '#/components/responses/Error'}
+  /realtime/tickets:
+    post:
+      operationId: createRealtimeTicket
+      summary: Issue a single-use ticket for the WebSocket handshake and optional TURN credentials
+      responses:
+        '201': {$ref: '#/components/responses/Ticket'}
+        default: {$ref: '#/components/responses/Error'}
+  /flights:
+    get:
+      operationId: listFlights
+      summary: List flight definitions as an administrator
+      responses:
+        '200':
+          description: Flight records
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/FlightRecord'}}
+        default: {$ref: '#/components/responses/Error'}
+  /flights/{id}:
+    parameters:
+      - {$ref: '#/components/parameters/ResourceId'}
+    put:
+      operationId: saveFlight
+      summary: Create or replace a flight definition as an administrator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FlightDefinition'}
+      responses:
+        '200':
+          description: The saved flight
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FlightRecord'}
+        default: {$ref: '#/components/responses/Error'}
+  /catalog/{id}:
+    parameters:
+      - {$ref: '#/components/parameters/ResourceId'}
+    put:
+      operationId: publishMedia
+      summary: Publish licensed media metadata as an administrator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CatalogRecord'}
+      responses:
+        '200':
+          description: The published media metadata
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CatalogItem'}
+        default: {$ref: '#/components/responses/Error'}
+  /menu/{id}:
+    parameters:
+      - {$ref: '#/components/parameters/ResourceId'}
+    put:
+      operationId: saveMenuItem
+      summary: Publish or change a menu item as an administrator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MenuRecord'}
+      responses:
+        '200':
+          description: The published menu item
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MenuItem'}
+        default: {$ref: '#/components/responses/Error'}
 components:
+  securitySchemes:
+    flightAccess:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Signed OIDC access token with openife_role, openife_flight and, for passengers, openife_seat.
+  parameters:
+    FlightQuery:
+      name: flightId
+      in: query
+      description: Defaults to the flight in the access token. Administrators may select another flight.
+      schema: {$ref: '#/components/schemas/Identifier'}
+    OperationId:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: {$ref: '#/components/schemas/Identifier'}
+  responses:
+    Error:
+      description: Request failed. Inspect the error code and request ID.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Order:
+      description: The persisted order, priced from the cabin menu by the backend
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Order'}
+    Assistance:
+      description: The persisted request
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Assistance'}
+    Ticket:
+      description: Expiring ticket and ICE configuration
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/RealtimeTicket'}
   schemas:
-    OrderRequest:
+    Identifier: {type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$'}
+    Seat: {type: string, pattern: '^[0-9]{1,2}[A-Z]$'}
+    Identity:
       type: object
-      required: [flightId, seat, lines, idempotencyKey]
+      required: [subject, role, flightId]
       properties:
-        flightId:
-          type: string
-        seat:
-          type: string
-          pattern: '^\\d{1,2}[A-Z]$'
-        lines:
+        subject: {type: string, minLength: 1, maxLength: 255}
+        role: {type: string, enum: [passenger, crew, admin, telemetry]}
+        flightId: {$ref: '#/components/schemas/Identifier'}
+        seat: {$ref: '#/components/schemas/Seat'}
+        displayName: {type: string, minLength: 1, maxLength: 80}
+    Coordinates:
+      description: Longitude and latitude in degrees
+      type: array
+      minItems: 2
+      maxItems: 2
+      items: {type: number}
+    FlightDetails:
+      type: object
+      required: [flightNumber, origin, destination, originCode, destinationCode, departure, arrival, originCoordinates, destinationCoordinates]
+      properties:
+        flightNumber: {type: string, pattern: '^[A-Z0-9]{2,3}\s?[0-9]{1,4}$'}
+        origin: {type: string, minLength: 1, maxLength: 100}
+        destination: {type: string, minLength: 1, maxLength: 100}
+        originCode: {type: string, pattern: '^[A-Z]{3}$'}
+        destinationCode: {type: string, pattern: '^[A-Z]{3}$'}
+        departure: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'}
+        arrival: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'}
+        originCoordinates: {$ref: '#/components/schemas/Coordinates'}
+        destinationCoordinates: {$ref: '#/components/schemas/Coordinates'}
+    FlightDefinition:
+      allOf:
+        - {$ref: '#/components/schemas/FlightDetails'}
+        - type: object
+          required: [destinationGuide]
+          properties:
+            destinationGuide: {$ref: '#/components/schemas/Destination'}
+            icao24: {type: string, pattern: '^[A-Fa-f0-9]{6}$', description: ICAO transponder address for OpenSky polling}
+            callsign: {type: string, pattern: '^[A-Z0-9]{2,12}$', description: Aircraft callsign for OpenSky matching}
+    FlightRecord:
+      allOf:
+        - {$ref: '#/components/schemas/FlightDefinition'}
+        - type: object
+          required: [id]
+          properties:
+            id: {$ref: '#/components/schemas/Identifier'}
+    FlightSnapshot:
+      allOf:
+        - {$ref: '#/components/schemas/FlightDetails'}
+        - type: object
+          required: [id, progress, altitude, speed, outsideTemperature, eta, coordinates, updatedAt]
+          properties:
+            id: {$ref: '#/components/schemas/Identifier'}
+            progress: {type: number, minimum: 0, maximum: 100, nullable: true}
+            altitude: {type: number, nullable: true}
+            speed: {type: number, nullable: true}
+            outsideTemperature: {type: number, nullable: true}
+            eta: {type: string, nullable: true}
+            coordinates:
+              type: array
+              nullable: true
+              minItems: 2
+              maxItems: 2
+              items: {type: number}
+            updatedAt: {type: string, format: date-time, nullable: true}
+    Destination:
+      type: object
+      required: [name, summary, timeZone, highlights]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 100}
+        summary: {type: string, minLength: 1, maxLength: 1000}
+        timeZone: {type: string, description: IANA time zone}
+        highlights:
           type: array
-          minItems: 1
+          maxItems: 12
           items:
             type: object
-            required: [productId, quantity]
+            required: [name, description]
             properties:
-              productId:
-                type: string
-              quantity:
-                type: integer
-                minimum: 1
-        idempotencyKey:
-          type: string
-          format: uuid
-    AssistanceRequest:
+              name: {type: string, minLength: 1, maxLength: 100}
+              description: {type: string, minLength: 1, maxLength: 500}
+    FlightResponse:
       type: object
-      required: [flightId, seat, category]
+      required: [flight, destination, telemetrySource, telemetry]
       properties:
-        flightId:
-          type: string
-        seat:
-          type: string
-        category:
-          type: string
-          enum: [general, medical, accessibility]
+        flight: {$ref: '#/components/schemas/FlightSnapshot'}
+        destination: {$ref: '#/components/schemas/Destination'}
+        telemetrySource: {type: string, enum: [demo, live, unavailable]}
+        telemetry:
+          anyOf:
+            - {$ref: '#/components/schemas/FlightTelemetry'}
+            - {type: object, nullable: true, enum: [null]}
+    FlightTelemetry:
+      type: object
+      required: [flightNumber, timestamp, latitude, longitude, altitudeMeters, speedKph, headingDegrees]
+      properties:
+        flightNumber: {type: string, pattern: '^[A-Z0-9]{2,3}\s?[0-9]{1,4}$'}
+        timestamp: {type: string, format: date-time}
+        latitude: {type: number, minimum: -90, maximum: 90}
+        longitude: {type: number, minimum: -180, maximum: 180}
+        altitudeMeters: {type: number, minimum: -1000, maximum: 20000}
+        speedKph: {type: number, minimum: 0, maximum: 1500}
+        headingDegrees: {type: number, minimum: 0, maximum: 360, exclusiveMaximum: true}
+        outsideTemperature: {type: number, minimum: -120, maximum: 80}
+    OrderLine:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId: {$ref: '#/components/schemas/Identifier'}
+        quantity: {type: integer, minimum: 1, maximum: 10}
+    OperationRequest:
+      type: object
+      required: [flightId, seat, idempotencyKey]
+      properties:
+        flightId: {$ref: '#/components/schemas/Identifier'}
+        seat: {$ref: '#/components/schemas/Seat'}
+        idempotencyKey: {type: string, format: uuid}
+    OrderRequest:
+      allOf:
+        - {$ref: '#/components/schemas/OperationRequest'}
+        - type: object
+          required: [lines]
+          properties:
+            lines: {type: array, minItems: 1, maxItems: 12, items: {$ref: '#/components/schemas/OrderLine'}}
+    AssistanceRequest:
+      allOf:
+        - {$ref: '#/components/schemas/OperationRequest'}
+        - type: object
+          required: [category]
+          properties:
+            category: {$ref: '#/components/schemas/AssistanceCategory'}
+    AssistanceCategory: {type: string, enum: [general, medical, accessibility]}
+    Operation:
+      type: object
+      required: [id, flightId, seat, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        flightId: {$ref: '#/components/schemas/Identifier'}
+        seat: {$ref: '#/components/schemas/Seat'}
+        createdAt: {type: string, format: date-time}
+    Order:
+      allOf:
+        - {$ref: '#/components/schemas/Operation'}
+        - type: object
+          required: [status, lines, total]
+          properties:
+            status: {type: string, enum: [pending, accepted, fulfilled, cancelled]}
+            total: {type: number, minimum: 0}
+            lines:
+              type: array
+              items:
+                allOf:
+                  - {$ref: '#/components/schemas/OrderLine'}
+                  - type: object
+                    required: [name, unitPrice]
+                    properties:
+                      name: {type: string}
+                      unitPrice: {type: number, minimum: 0}
+    Assistance:
+      allOf:
+        - {$ref: '#/components/schemas/Operation'}
+        - type: object
+          required: [status, category]
+          properties:
+            status: {type: string, enum: [open, acknowledged, resolved]}
+            category: {$ref: '#/components/schemas/AssistanceCategory'}
+    Operations:
+      type: object
+      required: [orders, assistance]
+      properties:
+        orders: {type: array, items: {$ref: '#/components/schemas/Order'}}
+        assistance: {type: array, items: {$ref: '#/components/schemas/Assistance'}}
+    CatalogRecord:
+      type: object
+      required: [title, description, genre, durationMinutes, year, creator, license, licenseUrl, sourceUrl, streamUrl]
+      properties:
+        id: {$ref: '#/components/schemas/Identifier'}
+        title: {type: string, minLength: 1, maxLength: 150}
+        description: {type: string, minLength: 1, maxLength: 1200}
+        genre: {type: string, minLength: 1, maxLength: 80}
+        durationMinutes: {type: integer, minimum: 1, maximum: 600}
+        year: {type: integer, minimum: 1888, maximum: 2100}
+        creator: {type: string, minLength: 1, maxLength: 150}
+        license: {type: string, minLength: 1, maxLength: 100}
+        licenseUrl: {type: string, format: uri, pattern: '^https://'}
+        sourceUrl: {type: string, format: uri, pattern: '^https://'}
+        streamUrl: {$ref: '#/components/schemas/MediaUrl'}
+        posterUrl: {$ref: '#/components/schemas/MediaUrl'}
+        subtitles:
+          type: array
+          maxItems: 24
+          items:
+            type: object
+            required: [language, label, url]
+            properties:
+              language: {type: string, maxLength: 16}
+              label: {type: string, minLength: 1, maxLength: 40}
+              url: {$ref: '#/components/schemas/MediaUrl'}
+    CatalogItem:
+      allOf:
+        - {$ref: '#/components/schemas/CatalogRecord'}
+        - type: object
+          required: [id]
+    MediaUrl:
+      type: string
+      description: HTTPS URL or an absolute path on the passenger application's host
+      pattern: '^https://|^/[A-Za-z0-9]'
+      maxLength: 2048
+    MenuRecord:
+      type: object
+      required: [name, description, price, category, available]
+      properties:
+        id: {$ref: '#/components/schemas/Identifier'}
+        name: {type: string, minLength: 1, maxLength: 150}
+        description: {type: string, minLength: 1, maxLength: 500}
+        price: {type: number, minimum: 0, maximum: 1000, multipleOf: 0.01}
+        category: {type: string, enum: [Comida, Bebidas, Dulces]}
+        icon: {type: string, maxLength: 16}
+        available: {type: boolean}
+    MenuItem:
+      allOf:
+        - {$ref: '#/components/schemas/MenuRecord'}
+        - type: object
+          required: [id]
+    AssistantRequest:
+      type: object
+      required: [question]
+      properties:
+        question: {type: string, minLength: 1, maxLength: 600}
+        locale: {type: string, enum: [ES, EN, FR, IS], default: ES}
+    AssistantResponse:
+      type: object
+      required: [answer, source]
+      properties:
+        answer: {type: string}
+        source: {type: string, enum: [gemini, demo]}
+    RealtimeTicket:
+      type: object
+      required: [ticket, expiresAt, iceServers]
+      properties:
+        ticket: {type: string}
+        expiresAt: {type: string, format: date-time}
+        iceServers:
+          type: array
+          items:
+            type: object
+            required: [urls]
+            properties:
+              urls: {type: array, items: {type: string}}
+              username: {type: string}
+              credential: {type: string}
+    Error:
+      type: object
+      required: [code]
+      properties:
+        code: {type: string}
+        message: {type: string}
+        requestId: {type: string}
+        issues: {type: array, items: {type: object, additionalProperties: true}}

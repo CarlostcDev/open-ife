@@ -1,0 +1,18 @@
+<main>
+  <header>
+    <div><p>OPENIFE / ADMINISTRACIÓN</p><h1>Operaciones de flota</h1></div>
+    <div>
+      @if (api.demo()) { <p>Demostración local</p> }
+      @if (!api.demo()) { <button (click)="api.signOut()">Cerrar sesión</button> }
+    </div>
+  </header>
+  <nav aria-label="Administración">
+    <button [attr.aria-pressed]="tab() === 'flights'" (click)="tab.set('flights')">Vuelos</button>
+    <button [attr.aria-pressed]="tab() === 'catalog'" (click)="tab.set('catalog')">Catálogo</button>
+    <button [attr.aria-pressed]="tab() === 'menu'" (click)="tab.set('menu')">Carta</button>
+    <button [attr.aria-pressed]="tab() === 'operations'" (click)="tab.set('operations')">Actividad</button>
+  </nav>
+  @let selection = tab();
+  @if (selection === 'operations') { <ife-operations /> }
+  @else { <ife-fleet-editor [resource]="selection" /> }
+</main>

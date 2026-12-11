@@ -3,7 +3,7 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "analytics": "1807727f-dd8a-421b-aaee-67ac3efe44a2"
+    "analytics": false
   },
   "newProjectRoot": "apps",
   "projects": {
@@ -28,9 +28,17 @@
               {
                 "glob": "**/*",
                 "input": "apps/passenger/public"
+              },
+              {
+                "glob": "{maplibre-gl-worker.mjs,maplibre-gl-shared.mjs}",
+                "input": "node_modules/maplibre-gl/dist",
+                "output": "maplibre"
               }
             ],
-            "styles": ["apps/passenger/src/styles.scss"]
+            "styles": [
+              "node_modules/maplibre-gl/dist/maplibre-gl.css",
+              "apps/passenger/src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
@@ -46,7 +54,13 @@
                   "maximumError": "80kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json",
+              "optimization": {
+                "scripts": true,
+                "styles": true,
+                "fonts": false
+              }
             },
             "development": {
               "optimization": false,
@@ -70,6 +84,88 @@
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        }
+      }
+    },
+    "crew": {
+      "projectType": "application",
+      "root": "apps/crew",
+      "sourceRoot": "apps/crew/src",
+      "prefix": "ife",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/crew/src/main.ts",
+            "tsConfig": "apps/crew/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "styles": [
+              "packages/ui/src/console.scss"
+            ],
+            "baseHref": "/crew/"
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": true,
+                "fonts": false
+              }
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "crew:build:development"
+          }
+        }
+      }
+    },
+    "administration": {
+      "projectType": "application",
+      "root": "apps/administration",
+      "sourceRoot": "apps/administration/src",
+      "prefix": "ife",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/administration/src/main.ts",
+            "tsConfig": "apps/administration/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "styles": [
+              "packages/ui/src/console.scss"
+            ],
+            "baseHref": "/admin/"
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": true,
+                "fonts": false
+              }
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "administration:build:development"
+          }
         }
       }
     }

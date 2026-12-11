@@ -1,4 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
+@use './app/features/dashboard/passenger-dashboard.component';
+@import '@fontsource/manrope/latin-500.css';
+@import '@fontsource/manrope/latin-800.css';
+@import '@fontsource/dm-mono/latin-400.css';
+@import '@fontsource/playfair-display/latin-600.css';
+@import '@fontsource/playfair-display/latin-600-italic.css';
 
 :root { color-scheme: dark; font-family: Manrope, Arial, sans-serif; background: #06111f; }
 * { box-sizing: border-box; }
@@ -6,3 +11,33 @@ body { margin: 0; min-width: 320px; background: #06111f; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #baf4ff; outline-offset: 3px; }
+a { color: #b9f5f5; }
+a:focus-visible { outline: 3px solid #baf4ff; outline-offset: 3px; }
+.primary, .ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; text-decoration: none; }
+.cabin-shell { color: #eefaff; filter: brightness(var(--cabin-brightness, 1)); }
+.rail a { display: grid; place-content: center; text-align: center; text-decoration: none; min-height: 54px; width: min(66px, 100%); border-radius: 8px; color: #abc2cc; }
+.rail a span { font-size: 1.2rem; }
+.rail a.active { color: #c4fafa; background: #173847; }
+.seat-tag { min-width: 44px; text-align: center; font: 500 .9rem monospace; }
+.skip { position: absolute; top: .5rem; left: .5rem; z-index: 20; transform: translateY(-250%); padding: .7rem; background: #06111f; }
+.skip:focus { transform: none; }
+.stage:focus { outline: none; }
+.journey-card, .destination { padding: 1.25rem; border-radius: 14px; background: #0d293a; border: 1px solid #294c5b; }
+.destination { margin-top: 1rem; }
+.settings-fields { display: grid; gap: 1rem; }
+.settings-fields label { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+input:not([type='checkbox']):not([type='range']), select, textarea { min-height: 44px; border: 1px solid #527f91; background: #0a2132; color: #effaff; border-radius: 6px; padding: .35rem .7rem; }
+.assistant-panel h2 { margin-top: 0; }
+.assistant-panel .chat-log { max-height: 210px; }
+.assistant-panel .ask-form button { min-height: 44px; min-width: 44px; }
+.assistant-panel .suggestions button { min-height: 44px; font-size: .75rem; }
+.ife-high-contrast .cabin-shell { color: white; }
+.ife-high-contrast .cabin-shell p, .ife-high-contrast .cabin-shell small { color: white; }
+.ife-high-contrast .primary, .ife-high-contrast .ghost, .ife-high-contrast input, .ife-high-contrast a { outline: 1px solid currentColor; }
+.ife-large-text .cabin-shell :is(p, small, button, label, li, a) { font-size: max(.95rem, 1em); }
+.ife-reduce-motion *, .ife-reduce-motion *::before, .ife-reduce-motion *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+@media (max-width: 640px) {
+  .rail { position: fixed; }
+  .rail a { width: 20%; }
+  .top-actions .help-button { display: inline-flex; align-items: center; min-height: 44px; }
+}

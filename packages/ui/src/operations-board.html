@@ -1,0 +1,49 @@
+<section class="operations">
+  <header>
+    <h2>Actividad de cabina</h2>
+    <div>
+      <button (click)="showClosed.set(!showClosed())" [attr.aria-pressed]="showClosed()">Historial</button>
+      <button (click)="refresh()">Actualizar</button>
+    </div>
+  </header>
+  @if (loading()) { <p role="status">Cargando actividad…</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p> }
+  <div class="columns">
+    <section>
+      <h3>Pedidos</h3>
+      @for (order of rows().orders; track order.id) {
+        @if (showClosed() || order.status === 'pending' || order.status === 'accepted') {
+          <article>
+            <header><strong>{{ order.seat }}</strong><span>{{ orderLabels[order.status] }}</span></header>
+            <ul>@for (line of order.lines; track line.productId) { <li>{{ line.quantity }} × {{ line.name }}</li> }</ul>
+            <p>{{ order.createdAt | date:'shortTime' }} · {{ order.total | currency:'EUR' }}</p>
+            @if (writable() && order.status === 'pending') {
+              <button [disabled]="busy()" (click)="update('orders', order.id, 'accepted')">Aceptar pedido</button>
+              <button [disabled]="busy()" (click)="update('orders', order.id, 'cancelled')">Cancelar pedido</button>
+            }
+            @if (writable() && order.status === 'accepted') {
+              <button [disabled]="busy()" (click)="update('orders', order.id, 'fulfilled')">Entregar pedido</button>
+            }
+          </article>
+        }
+      } @empty { @if (!loading()) { <p>No hay pedidos.</p> } }
+    </section>
+    <section>
+      <h3>Asistencia</h3>
+      @for (request of rows().assistance; track request.id) {
+        @if (showClosed() || request.status !== 'resolved') {
+          <article>
+            <header><strong>{{ request.seat }}</strong><span>{{ assistanceLabels[request.status] }}</span></header>
+            <p>{{ categories[request.category] }} · {{ request.createdAt | date:'shortTime' }}</p>
+            @if (writable() && request.status === 'open') {
+              <button [disabled]="busy()" (click)="update('assistance', request.id, 'acknowledged')">Atender solicitud</button>
+            }
+            @if (writable() && request.status === 'acknowledged') {
+              <button [disabled]="busy()" (click)="update('assistance', request.id, 'resolved')">Resolver solicitud</button>
+            }
+          </article>
+        }
+      } @empty { @if (!loading()) { <p>No hay solicitudes.</p> } }
+    </section>
+  </div>
+</section>

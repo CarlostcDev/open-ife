@@ -1,0 +1,30 @@
+<ife-dialog [title]="prefs.text('Preferencias', 'Preferences')" (closed)="closed.emit()">
+  <div class="settings-fields">
+    <label>{{ prefs.text('Idioma', 'Language') }}
+      <select [ngModel]="prefs.value().language" (ngModelChange)="prefs.update('language', $event)">
+        <option value="ES">Español</option>
+        <option value="EN">English</option>
+      </select>
+    </label>
+    <label>{{ prefs.text('Brillo', 'Brightness') }} · {{ prefs.value().brightness }} %
+      <input type="range" min="45" max="100" [ngModel]="prefs.value().brightness" (ngModelChange)="prefs.update('brightness', $event)" />
+    </label>
+    <label>{{ prefs.text('Volumen', 'Volume') }} · {{ prefs.value().volume }} %
+      <input type="range" min="0" max="100" [ngModel]="prefs.value().volume" (ngModelChange)="prefs.update('volume', $event)" />
+    </label>
+    <label><input type="checkbox" [ngModel]="prefs.value().captions" (ngModelChange)="prefs.update('captions', $event)" /> {{ prefs.text('Subtítulos', 'Captions') }}</label>
+    <label><input type="checkbox" [ngModel]="prefs.value().contrast" (ngModelChange)="prefs.update('contrast', $event)" /> {{ prefs.text('Alto contraste', 'High contrast') }}</label>
+    <label><input type="checkbox" [ngModel]="prefs.value().largeText" (ngModelChange)="prefs.update('largeText', $event)" /> {{ prefs.text('Texto grande', 'Large text') }}</label>
+    <label><input type="checkbox" [ngModel]="prefs.value().reducedMotion" (ngModelChange)="prefs.update('reducedMotion', $event)" /> {{ prefs.text('Reducir movimiento', 'Reduce motion') }}</label>
+    @if (api.demo()) {
+      <label>{{ prefs.text('Asiento de demostración', 'Demo seat') }}
+        <select [ngModel]="api.identity()?.seat" (ngModelChange)="changeSeat($event)" [disabled]="busy()">
+          <option value="14A">14A · Ana</option><option value="14B">14B · Bruno</option>
+        </select>
+      </label>
+    } @else {
+      <button class="ghost" (click)="api.signOut()">{{ prefs.text('Cerrar sesión', 'Sign out') }}</button>
+    }
+    @if (error()) { <p role="alert">{{ error() }}</p> }
+  </div>
+</ife-dialog>
