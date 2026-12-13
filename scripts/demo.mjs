@@ -62,9 +62,11 @@ async function serve(url, outgoing) {
 }
 
 server.on('upgrade', (incoming, client, head) => {
+  client.on('error', () => client.destroy());
   const url = new URL(incoming.url ?? '/', 'http://localhost');
   if (url.pathname !== '/realtime') { client.destroy(); return; }
   const upstream = connect(apiPort, address, () => {
+    if (client.destroyed) { upstream.destroy(); return; }
     const requestLine = (incoming.method ?? 'GET') + ' ' + incoming.url + ' HTTP/' + incoming.httpVersion;
     const headers = [];
     for (let index = 0; index < incoming.rawHeaders.length; index += 2) headers.push(incoming.rawHeaders[index] + ': ' + incoming.rawHeaders[index + 1]);
@@ -72,7 +74,7 @@ server.on('upgrade', (incoming, client, head) => {
     if (head.length) upstream.write(head);
     client.pipe(upstream).pipe(client);
   });
-  client.on('close', () => upstream.destroy());
+  client.once('close', () => upstream.destroy());
   upstream.on('error', () => client.destroy());
 });
 server.on('error', (error) => { console.error(error.message); devApi.kill(); process.exitCode = 1; });
