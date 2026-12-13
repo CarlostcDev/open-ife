@@ -1,16 +1,20 @@
 <div class="cabin-shell" [style.--cabin-brightness]="prefs.value().brightness / 100">
-  <a class="skip" href="#content">{{ prefs.text('Saltar al contenido', 'Skip to content') }}</a>
+  <a class="skip" href="#content" ifeSkipLink>{{ prefs.text('Saltar al contenido', 'Skip to content') }}</a>
 
   <header class="masthead">
     <a class="brand-link" routerLink="/" aria-label="OpenIFE"><ife-brand /></a>
     <div class="connection" role="status" [class.is-offline]="data.connectivity() === 'offline'">
       <span class="status-signal" aria-hidden="true"></span>
-      @switch (data.connectivity()) {
-        @case ('online') { <span>{{ prefs.text('Conectado', 'Connected') }}</span> }
-        @case ('offline') { <span>{{ prefs.text('Sin conexión', 'Offline') }}</span> }
-        @default { <span>{{ prefs.text('Conectando', 'Connecting') }}</span> }
+      @if (api.preview) {
+        <span>{{ prefs.text('Demostración en este navegador', 'Demo in this browser') }}</span>
+      } @else {
+        @switch (data.connectivity()) {
+          @case ('online') { <span>{{ prefs.text('Conectado', 'Connected') }}</span> }
+          @case ('offline') { <span>{{ prefs.text('Sin conexión', 'Offline') }}</span> }
+          @default { <span>{{ prefs.text('Conectando', 'Connecting') }}</span> }
+        }
+        @if (api.demo()) { <span class="demo-label">{{ prefs.text('Demo', 'Demo') }}</span> }
       }
-      @if (api.demo()) { <span class="demo-label">{{ prefs.text('Demo', 'Demo') }}</span> }
     </div>
 
     <div class="tools">

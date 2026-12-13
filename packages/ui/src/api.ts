@@ -1,7 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { UserManager, WebStorageStateStore } from 'oidc-client-ts';
 import { Identity, identitySchema, sessionResponseSchema } from '../../contracts/src/index';
-import { APP_ROLE, RUNTIME } from './runtime';
+import { APP_ROLE, PREVIEW_STORAGE_KEY, RUNTIME } from './runtime';
+import type { PreviewApi } from './preview-api';
 
 export class ApiError extends Error {
   constructor(
@@ -17,13 +18,19 @@ export class OpenIfeApi {
   readonly config = inject(RUNTIME);
   readonly role = inject(APP_ROLE);
   readonly identity = signal<Identity | null>(null);
-  readonly demo = computed(() => this.config.mode === 'demo');
+  readonly demo = computed(() => this.config.mode !== 'production');
+  readonly preview = this.config.mode === 'preview';
+  private previewApi?: Promise<PreviewApi>;
   private token?: string;
   private oidc?: UserManager;
   private roleMismatch = false;
   private readonly identityKey = 'openife.identity.' + this.role;
 
   async initialize(): Promise<void> {
+    if (this.config.mode === 'preview') {
+      await this.demoLogin(this.role === 'passenger' ? sessionStorage.getItem('openife.demo.seat') ?? '14A' : undefined);
+      return;
+    }
     if (!navigator.onLine) {
       const cached = identitySchema.safeParse(
         JSON.parse(sessionStorage.getItem(this.identityKey) ?? 'null'),
@@ -132,12 +139,14 @@ export class OpenIfeApi {
   }
 
   async demoLogin(seat?: string): Promise<void> {
-    if (this.config.mode !== 'demo') return;
+    if (this.config.mode === 'production') return;
     const session = sessionResponseSchema.parse(
       await this.request<unknown>('POST', '/session', { role: this.role, seat }, false),
     );
-    this.token = session.token;
-    sessionStorage.setItem('openife.demo.session.' + this.role, session.token);
+    if (!this.preview) {
+      this.token = session.token;
+      sessionStorage.setItem('openife.demo.session.' + this.role, session.token);
+    }
     if (seat) sessionStorage.setItem('openife.demo.seat', seat);
     this.setIdentity(session.identity);
   }
@@ -161,12 +170,24 @@ export class OpenIfeApi {
     return this.request<T>('PUT', path, value);
   }
 
+  watchPreviewChanges(refresh: () => void, signal: AbortSignal): void {
+    if (!this.preview) return;
+    window.addEventListener('storage', (event) => {
+      if (event.key === PREVIEW_STORAGE_KEY || event.key === null) refresh();
+    }, { signal });
+  }
+
   private async request<T>(
     method: string,
     path: string,
     value?: unknown,
     authenticated = true,
   ): Promise<T> {
+    if (this.config.mode === 'preview') {
+      this.previewApi ??= import('./preview-api').then(({ PreviewApi }) => new PreviewApi());
+      const result = await (await this.previewApi).request(method, path, value, this.identity());
+      return this.unwrap<T>(result.status, result.data);
+    }
     const headers: Record<string, string> = { accept: 'application/json' };
     if (value !== undefined) headers['content-type'] = 'application/json';
     if (authenticated && this.oidc) {
@@ -193,13 +214,17 @@ export class OpenIfeApi {
       signal: AbortSignal.timeout(12000),
     });
     const data: unknown = await response.json().catch(() => null);
-    if (!response.ok) {
-      if (authenticated && response.status === 401) this.identity.set(null);
+    if (authenticated && response.status === 401) this.identity.set(null);
+    return this.unwrap<T>(response.status, data);
+  }
+
+  private unwrap<T>(status: number, data: unknown): T {
+    if (status < 200 || status >= 300) {
       const code =
         data && typeof data === 'object' && 'code' in data && typeof data.code === 'string'
           ? data.code
           : 'API_ERROR';
-      throw new ApiError(response.status, code);
+      throw new ApiError(status, code);
     }
     return data as T;
   }

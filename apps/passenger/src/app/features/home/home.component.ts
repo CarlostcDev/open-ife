@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OpenIfeApi } from '../../../../../../packages/ui/src/api';
 import { IfeIcon } from '../../../../../../packages/ui/src/icon';
+import { PreviewNavigation } from '../../../../../../packages/ui/src/preview-navigation';
 import { CabinData } from '../../core/services/cabin-data';
 import { Preferences } from '../../core/services/preferences';
 import { AssistantPanelComponent } from '../assistant/assistant-panel.component';
@@ -9,7 +10,7 @@ import { FlightMapComponent } from '../map/flight-map.component';
 
 @Component({
   selector: 'ife-home',
-  imports: [RouterLink, AssistantPanelComponent, IfeIcon, FlightMapComponent],
+  imports: [RouterLink, AssistantPanelComponent, IfeIcon, FlightMapComponent, PreviewNavigation],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

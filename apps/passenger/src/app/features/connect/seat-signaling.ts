@@ -5,10 +5,12 @@ import {
   realtimeTicketSchema,
   signalEventSchema,
   signalRequestSchema,
+  type Identity,
   type PeerSignal,
   type RealtimeTicket,
 } from '../../../../../../packages/contracts/src/index';
 import { OpenIfeApi } from '../../../../../../packages/ui/src/api';
+import { PreviewSignaling } from './preview-signaling';
 
 const serverEventSchema = z.union([
   signalEventSchema,
@@ -26,8 +28,8 @@ export class SeatSignaling {
   private readonly statusState = signal<SignalStatus>('linking');
   private readonly online = signal(navigator.onLine);
   private readonly eventSource = new Subject<ServerEvent>();
-  private readonly endpoint = this.api.config.websocketUrl;
   private socket?: WebSocket;
+  private previewChannel?: PreviewSignaling;
   private generation = 0;
   private attempts = 0;
   private reconnectTimer?: ReturnType<typeof setTimeout>;
@@ -37,6 +39,7 @@ export class SeatSignaling {
 
   readonly status = this.statusState.asReadonly();
   readonly events = this.eventSource.asObservable();
+  readonly preview = this.api.preview;
 
   constructor() {
     const lifetime = new AbortController();
@@ -44,8 +47,8 @@ export class SeatSignaling {
     window.addEventListener('offline', () => this.online.set(false), { signal: lifetime.signal });
     effect(() => {
       const identity = this.api.identity();
-      const online = this.online();
-      untracked(() => this.reset(identity?.role === 'passenger' && Boolean(identity.seat), online));
+      const online = this.preview || this.online();
+      untracked(() => this.reset(identity, online));
     });
     this.destroyRef.onDestroy(() => {
       lifetime.abort();
@@ -56,8 +59,7 @@ export class SeatSignaling {
   }
 
   restart(): void {
-    const identity = this.api.identity();
-    this.reset(identity?.role === 'passenger' && Boolean(identity.seat), this.online());
+    this.reset(this.api.identity(), this.preview || this.online());
   }
 
   getIceServers(): RTCIceServer[] {
@@ -65,15 +67,47 @@ export class SeatSignaling {
   }
 
   send(to: string, sessionId: string, peerSignal: PeerSignal): boolean {
-    const request = signalRequestSchema.safeParse({ action: 'signal', to, sessionId, signal: peerSignal });
-    return request.success && this.sendPayload(request.data);
+    const request = signalRequestSchema.safeParse({
+      action: 'signal',
+      to,
+      sessionId,
+      signal: peerSignal,
+    });
+    if (!request.success) return false;
+    return this.preview
+      ? (this.previewChannel?.send(request.data) ?? false)
+      : this.sendPayload(request.data);
   }
 
-  private reset(identified: boolean, online: boolean): void {
+  private reset(identity: Identity | null, online: boolean): void {
     const generation = ++this.generation;
     this.attempts = 0;
     this.disconnect();
-    if (!identified || !this.endpoint || typeof WebSocket === 'undefined' || typeof RTCPeerConnection === 'undefined') {
+    if (
+      identity?.role !== 'passenger' ||
+      !identity.seat ||
+      typeof RTCPeerConnection === 'undefined'
+    ) {
+      this.statusState.set('unavailable');
+      return;
+    }
+    const config = this.api.config;
+    if (config.mode === 'preview') {
+      this.statusState.set('linking');
+      const channel = new PreviewSignaling(
+        new URL(document.baseURI).pathname,
+        identity.flightId,
+        identity.seat,
+        (event) => this.eventSource.next(event),
+        () => this.eventSource.next({ type: 'error', code: 'PEER_OFFLINE' }),
+      );
+      this.previewChannel = channel;
+      void channel.open().then((status) => {
+        if (generation === this.generation) this.statusState.set(status);
+      });
+      return;
+    }
+    if (!config.websocketUrl || typeof WebSocket === 'undefined') {
       this.statusState.set('unavailable');
       return;
     }
@@ -82,7 +116,7 @@ export class SeatSignaling {
       return;
     }
     this.statusState.set('linking');
-    void this.open(generation, this.endpoint);
+    void this.open(generation, config.websocketUrl);
   }
 
   private async open(generation: number, endpoint: string): Promise<void> {
@@ -90,7 +124,8 @@ export class SeatSignaling {
       const url = new URL(endpoint, location.origin);
       if (url.protocol === 'https:') url.protocol = 'wss:';
       if (url.protocol === 'http:') url.protocol = 'ws:';
-      const allowedProtocol = url.protocol === 'wss:' || (this.api.demo() && url.protocol === 'ws:');
+      const allowedProtocol =
+        url.protocol === 'wss:' || (this.api.demo() && url.protocol === 'ws:');
       if (!allowedProtocol || url.username || url.password) {
         this.statusState.set('unavailable');
         return;
@@ -130,7 +165,11 @@ export class SeatSignaling {
     socket.onmessage = ({ data }: MessageEvent<unknown>) => {
       if (this.socket !== socket || typeof data !== 'string' || data.length > 32768) return;
       let payload: unknown;
-      try { payload = JSON.parse(data); } catch { return; }
+      try {
+        payload = JSON.parse(data);
+      } catch {
+        return;
+      }
       const event = serverEventSchema.safeParse(payload);
       if (!event.success) return;
       if (event.data.type === 'pong') lastPong = Date.now();
@@ -153,7 +192,9 @@ export class SeatSignaling {
     this.statusState.set('linking');
     const delay = Math.min(1000 * 2 ** this.attempts, 20000);
     this.attempts = Math.min(this.attempts + 1, 5);
-    this.reconnectTimer = setTimeout(() => { void this.open(generation, endpoint); }, delay);
+    this.reconnectTimer = setTimeout(() => {
+      void this.open(generation, endpoint);
+    }, delay);
   }
 
   private sendPayload(payload: unknown): boolean {
@@ -161,13 +202,17 @@ export class SeatSignaling {
     try {
       this.socket.send(JSON.stringify(payload));
       return true;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
   private disconnect(): void {
     clearTimeout(this.reconnectTimer);
     clearTimeout(this.openTimer);
     clearInterval(this.keepalive);
+    this.previewChannel?.close();
+    this.previewChannel = undefined;
     const socket = this.socket;
     this.socket = undefined;
     if (socket) {

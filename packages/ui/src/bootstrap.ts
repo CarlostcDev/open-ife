@@ -1,3 +1,4 @@
+import { HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { ApplicationConfig, Type, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { APP_ROLE, AppRole, RUNTIME, loadRuntime, showBootstrapFailure } from './runtime';
@@ -12,6 +13,7 @@ export async function bootstrapOpenIfe(component: Type<unknown>, role: AppRole, 
         provideBrowserGlobalErrorListeners(),
         provideZonelessChangeDetection(),
         ...(appConfig?.providers ?? []),
+        ...(config.mode === 'preview' ? [{ provide: LocationStrategy, useClass: HashLocationStrategy }] : []),
       ],
     });
   } catch (error) {

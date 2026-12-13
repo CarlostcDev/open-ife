@@ -2,13 +2,15 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { OpenIfeApi } from './api';
 import { Brand } from './brand';
 import { IfeIcon } from './icon';
+import { PreviewNavigation } from './preview-navigation';
+import { SkipLink } from './skip-link';
 import { Theme } from './theme';
 
 @Component({
   selector: 'ife-console-header',
-  imports: [Brand, IfeIcon],
+  imports: [Brand, IfeIcon, PreviewNavigation, SkipLink],
   template: `
-    <a class="console-skip" href="#console-content">Saltar al contenido</a>
+    <a class="console-skip" href="#console-content" ifeSkipLink>Saltar al contenido</a>
     <header class="console-chrome">
       <div class="console-chrome-inner">
         <div class="console-chrome-brand">
@@ -32,7 +34,9 @@ import { Theme } from './theme';
         </div>
       </div>
     </header>
+    @if (api.preview) { <ife-preview-navigation class="console-preview" /> }
   `,
+  styles: ['.console-preview { width: min(100%, var(--console-max)); margin: 1rem auto 0; padding-inline: var(--console-gutter); }'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConsoleHeader {

@@ -18,7 +18,7 @@ export class RequestOutbox {
   private task: Promise<void> | null = null;
 
   constructor() {
-    const retry = () => { if (navigator.onLine && this.queue().some((item) => !item.rejected)) void this.flush(); };
+    const retry = () => { if ((this.api.preview || navigator.onLine) && this.queue().some((item) => !item.rejected)) void this.flush(); };
     effect(() => {
       const identity = this.api.identity();
       this.active = identity?.seat ? 'openife.outbox:' + identity.flightId + ':' + identity.subject + ':' + identity.seat : '';
@@ -52,7 +52,7 @@ export class RequestOutbox {
   flush(): Promise<void> {
     if (this.task) return this.task;
     const key = this.active;
-    if (!key || !navigator.onLine) return Promise.resolve();
+    if (!key || (!this.api.preview && !navigator.onLine)) return Promise.resolve();
     this.task = this.deliver(key).finally(() => { this.task = null; });
     return this.task;
   }

@@ -17,6 +17,8 @@ export class CabinData {
 
   constructor() {
     const refresh = () => { if (!document.hidden) void this.refresh(); };
+    const lifetime = new AbortController();
+    this.api.watchPreviewChanges(() => { void this.refresh(); }, lifetime.signal);
     const timer = setInterval(refresh, 12000);
     window.addEventListener('online', refresh);
     window.addEventListener('offline', refresh);
@@ -30,6 +32,7 @@ export class CabinData {
       if (current) void this.refresh();
     });
     inject(DestroyRef).onDestroy(() => {
+      lifetime.abort();
       clearInterval(timer);
       window.removeEventListener('online', refresh);
       window.removeEventListener('offline', refresh);

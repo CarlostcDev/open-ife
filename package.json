@@ -12,6 +12,7 @@
     "typecheck": "tsc -p backend/tsconfig.json --noEmit && tsc -p packages/contracts/tsconfig.json --noEmit",
     "demo:serve": "node scripts/demo.mjs",
     "build:academy": "node infrastructure/academy-web.mjs",
+    "build:pages": "node infrastructure/pages-web.mjs",
     "seed:academy": "tsx infrastructure/academy-seed.ts",
     "package:aws": "node infrastructure/build-lambda.mjs",
     "test:infra": "node infrastructure/verify-artifacts.mjs"

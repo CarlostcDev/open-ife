@@ -42,13 +42,16 @@ const kindLabels: Record<ConversationKind, readonly [string, string]> = {
 export class ConnectComponent {
   protected readonly preferences = inject(Preferences);
   protected readonly conversation = inject(SeatConversation);
+  protected readonly preview = inject(SeatSignaling).preview;
   protected recipient = '';
   protected draft = '';
 
   protected text(es: string, en: string): string { return this.preferences.text(es, en); }
   protected kind(kind: ConversationKind): string { return this.text(...kindLabels[kind]); }
   protected status(): string {
-    const [es, en] = statusLabels[this.conversation.signalingStatus()];
+    const status = this.conversation.signalingStatus();
+    if (this.preview && status === 'ready') return this.text('Entre pestañas', 'Between tabs');
+    const [es, en] = statusLabels[status];
     return this.text(es, en);
   }
   protected notice(value: ConversationNotice): string { return this.text(...notices[value]); }

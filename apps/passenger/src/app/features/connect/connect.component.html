@@ -113,6 +113,9 @@
     <section class="invitation" aria-labelledby="invite-title">
       <div class="invite-intro">
         <h2 id="invite-title">{{ text('Invita a otro pasajero', 'Invite another passenger') }}</h2>
+        @if (preview) {
+          <p>{{ text('Demostración local. Abre otra pestaña de este navegador y elige otro asiento en Ajustes.', 'Local demo. Open another tab in this browser and choose another seat in Settings.') }}</p>
+        }
         @if (conversation.signalingStatus() === 'replaced') {
           <button type="button" class="ghost" (click)="conversation.reconnect()">{{ text('Volver a conectar', 'Reconnect') }}</button>
         }

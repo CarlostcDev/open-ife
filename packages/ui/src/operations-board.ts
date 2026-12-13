@@ -31,8 +31,13 @@ export class OperationsBoard {
 
   constructor() {
     effect(() => { void this.refresh(this.flightId()); });
+    const lifetime = new AbortController();
+    this.api.watchPreviewChanges(() => { void this.refresh(this.flightId()); }, lifetime.signal);
     const timer = setInterval(() => { if (!document.hidden) void this.refresh(this.flightId()); }, 5000);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    inject(DestroyRef).onDestroy(() => {
+      lifetime.abort();
+      clearInterval(timer);
+    });
   }
 
   protected async refresh(flightId = this.flightId()): Promise<void> {

@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { OpenIfeApi } from '../../../../../../packages/ui/src/api';
 import { Brand } from '../../../../../../packages/ui/src/brand';
 import { IfeIcon } from '../../../../../../packages/ui/src/icon';
+import { SkipLink } from '../../../../../../packages/ui/src/skip-link';
 import { CabinData } from '../../core/services/cabin-data';
 import { Preferences } from '../../core/services/preferences';
 import { ServiceRequestComponent } from '../service/service-request.component';
@@ -10,7 +11,7 @@ import { SettingsComponent } from '../settings/settings.component';
 
 @Component({
   selector: 'ife-passenger-dashboard',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ServiceRequestComponent, SettingsComponent, Brand, IfeIcon],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ServiceRequestComponent, SettingsComponent, Brand, IfeIcon, SkipLink],
   templateUrl: './passenger-dashboard.component.html',
   styleUrl: './cabin-shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

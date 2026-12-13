@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 const config = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('demo'), apiUrl: z.string().min(1), websocketUrl: z.string().min(1) }),
+  z.object({ mode: z.literal('preview'), routing: z.literal('hash') }),
   z.object({
     mode: z.literal('production'),
     apiUrl: z.url({ protocol: /^https$/ }),
@@ -27,6 +28,7 @@ export type RuntimeConfig = z.infer<typeof config>;
 export type AppRole = 'passenger' | 'crew' | 'admin';
 export const RUNTIME = new InjectionToken<RuntimeConfig>('OpenIFE runtime configuration');
 export const APP_ROLE = new InjectionToken<AppRole>('OpenIFE application role');
+export const PREVIEW_STORAGE_KEY = 'openife.pages.state.v1';
 
 export async function loadRuntime(): Promise<RuntimeConfig> {
   const url = new URL('openife.config.json', document.baseURI);
@@ -49,7 +51,7 @@ export async function loadRuntime(): Promise<RuntimeConfig> {
       const cached = config.safeParse(JSON.parse(localStorage.getItem(cacheKey) ?? 'null'));
       if (
         cached.success &&
-        (cached.data.mode === 'production' ||
+        (cached.data.mode !== 'demo' ||
           ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname))
       )
         return cached.data;
